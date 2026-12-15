@@ -266,6 +266,35 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
+    /* Stüdyo Sesli Anlatım Oynatıcısı */
+    .audio-card {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .audio-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .audio-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .audio-card audio {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+    }
+
     /* Aktif Hafta Başlığı */
     .week-banner {
       background: var(--primary-soft); border: 2px solid var(--primary);
@@ -630,8 +659,12 @@
 
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const sa = document.getElementById('studio-audio');
+      if (sa && !sa.paused) { sa.pause(); sa.currentTime = 0; }
     }
     function speakText(text) {
+      const sa = document.getElementById('studio-audio');
+      if (sa && !sa.paused) sa.pause();
       if (!('speechSynthesis' in window)) {
         alert('Tarayıcınız yerleşik sesli okumayı desteklemiyor.');
         return;
@@ -648,8 +681,28 @@
       announce('Sesli okuma başlatıldı.');
     }
 
+    rateSelect.addEventListener('change', () => {
+      const sa = document.getElementById('studio-audio');
+      if (sa) sa.playbackRate = parseFloat(rateSelect.value || '1');
+    });
+
     document.getElementById('btn-tts-stop').addEventListener('click', () => { stopSpeech(); announce('Sesli okuma durduruldu.'); });
     document.getElementById('btn-tts-all').addEventListener('click', () => {
+      const sa = document.getElementById('studio-audio');
+      if (sa) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        sa.playbackRate = parseFloat(rateSelect.value || '1');
+        if (sa.paused) {
+          sa.play().then(() => announce('Stüdyo sesli anlatım başlatıldı.')).catch(() => {
+            const container = document.getElementById('hafta-icerik');
+            speakText(container.innerText.replace(/🔊 Bölümü Dinle|🔊 Şemayı Betimle|🔊 Dinle/g, ''));
+          });
+        } else {
+          sa.pause();
+          announce('Stüdyo sesli anlatım duraklatıldı.');
+        }
+        return;
+      }
       const container = document.getElementById('hafta-icerik');
       const clean = container.innerText.replace(/🔊 Bölümü Dinle|🔊 Şemayı Betimle|🔊 Dinle/g, '');
       speakText(clean);
@@ -760,6 +813,17 @@
       // Banner
       html += '<div class="week-banner"><div><h2>' + w.short + ': ' + w.title + '</h2><p>' + w.subtitle + '</p></div></div>';
 
+      // Stüdyo Sesli Anlatım (MP3) Oynatıcısı
+      const audioBase = (/script\.google\.com|googleusercontent\.com/.test(window.location.hostname))
+        ? 'https://erd5334.github.io/erisilebilir-protokol-rehberi/audio/'
+        : 'audio/';
+      const audioSrc = audioBase + 'hafta-' + String(w.id).padStart(2, '0') + '.mp3';
+      html += '<section class="audio-card" aria-label="' + w.short + ' Stüdyo Sesli Anlatım">';
+      html += '<div class="audio-card-head"><p class="audio-card-title">🎧 Stüdyo Sesli Anlatım — ' + w.short + ' (Doğal Türkçe Ses • Her Tarayıcıda Aynı Kalite)</p>';
+      html += '<span style="font-size:0.82rem;font-weight:700;">Hız: Üst menüden 0.8x – 2.0x ayarlayabilirsiniz</span></div>';
+      html += '<audio id="studio-audio" controls preload="metadata" src="' + audioSrc + '">Tarayıcınız ses oynatıcıyı desteklemiyor.</audio>';
+      html += '</section>';
+
       // Hızlı Geçiş (TOC)
       html += '<div class="toc"><h3>Bu Haftadaki Bölümler</h3><ol class="toc-list">';
       w.sections.forEach((sec, i) => {
@@ -811,6 +875,16 @@
       html += '</div>';
 
       root.innerHTML = html;
+
+      // Stüdyo ses oynatıcısının hızını üst menüyle eşitle
+      const studioAudio = document.getElementById('studio-audio');
+      if (studioAudio) {
+        studioAudio.playbackRate = parseFloat(rateSelect.value || '1');
+        studioAudio.addEventListener('play', () => {
+          studioAudio.playbackRate = parseFloat(rateSelect.value || '1');
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+      }
 
       // TTS Butonlarını Bağla
       root.querySelectorAll('[data-speak]').forEach(btn => {
