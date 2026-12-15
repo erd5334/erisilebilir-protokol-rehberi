@@ -1,0 +1,5 @@
+audio/**
+.git/**
+.gitignore
+.nojekyll
+README.md

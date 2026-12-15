@@ -585,6 +585,27 @@
     <!-- AKTİF HAFTA İÇERİĞİ -->
     <div id="hafta-icerik" tabindex="-1"></div>
 
+    <!-- YARARLANILAN KAYNAKLAR -->
+    <section id="kaynaklar" class="section-card" aria-labelledby="h-kaynaklar">
+      <div class="section-header">
+        <h2 id="h-kaynaklar" style="margin:0;font-size:1.25rem;display:flex;align-items:center;gap:0.55rem;">
+          <span class="sec-num" aria-hidden="true">📚</span> Yararlanılan Kaynaklar
+        </h2>
+        <button type="button" class="btn btn-browser-tts" id="btn-speak-refs">🗣️ Tarayıcıyla Dinle</button>
+      </div>
+      <p class="quote-box" style="margin-top:0;">
+        Protokol ve Sosyal Davranış Kuralları dersimize ait bu notların hazırlanmasında eserlerinden yararlandığım çok değerli hocalarımıza teşekkürü borç bilirim…
+      </p>
+      <ol style="padding-left:1.35rem;margin:0.8rem 0 0;line-height:1.75;">
+        <li>Aytürk, N. (2018), <em>Protokol ve Sosyal Davranış Kuralları</em>, 8. Baskı, Ankara: Nobel Yayınevi.</li>
+        <li>Nihat AYTÜRK, <em>DAVRANIŞ BİLGİSİ - Ailede, Toplumda ve İş Hayatında Davranış Kuralları</em>, 2007, NOBEL Yayın Dağıtım, Ankara.</li>
+        <li>Altınöz, M., Tutar, H. (2006). <em>İş Ortamında Protokol</em>. Ankara: Nobel Yayınevi.</li>
+        <li>Öztürk Başpınar, N. (2012). <em>Yönetici Asistanlığı</em>. Eskişehir: AÖF Yayın No. 985.</li>
+        <li>Anadolu Üniversitesi Yayını No: 2807. Açıköğretim Fakültesi Yayını No: 1765. Editör Yrd. Doç. Dr. Canan Uluyağcı, <em>İş Ortamında Protokol ve Davranış Kuralları</em>.</li>
+        <li>Megep. (2007). <em>Protokol ve Görgü Kuralları</em>. Ankara: Millî Eğitim Bakanlığı Yayınları.</li>
+      </ol>
+    </section>
+
     <footer>
       <p><strong>Recep Tayyip Erdoğan Üniversitesi — Sosyal Bilimler Meslek Yüksekokulu</strong></p>
       <p>Büro Yönetimi ve Yönetici Asistanlığı Programı • Öğr. Gör. Dr. Seyhan DAŞTAN KARADOĞAN</p>
@@ -1113,6 +1134,15 @@
 
       resetBtn.onclick = () => { draw(); announce('Test sıfırlandı.'); };
       draw();
+    }
+
+    // Kaynaklar Sesli Okuma
+    const refsSpeakBtn = document.getElementById('btn-speak-refs');
+    if (refsSpeakBtn) {
+      refsSpeakBtn.addEventListener('click', () => {
+        const el = document.getElementById('kaynaklar');
+        if (el) speakText(el.innerText.replace(/🗣️ Tarayıcıyla Dinle/g, ''));
+      });
     }
 
     // Başlat
