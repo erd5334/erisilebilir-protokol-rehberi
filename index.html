@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erişilebilir Protokol ve Sosyal Davranış Rehberi (12 Hafta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #92400e;
+      --warning-bg: #fef3c7;
+      --border: #cbd5e1;
+      --focus: #f59e0b;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-size: 18px;
+      --line-height: 1.65;
+      --letter-spacing: 0.01em;
+      --word-spacing: 0.04em;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    body.mode-dyslexia {
+      --bg: #fdfbf4;
+      --surface: #fffef9;
+      --surface-alt: #f5efe0;
+      --text: #1c1917;
+      --text-muted: #44403c;
+      --font-main: 'Lexend', 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+      --line-height: 1.95;
+      --letter-spacing: 0.055em;
+      --word-spacing: 0.16em;
+    }
+
+    body.mode-dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1f2937;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a5f;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --danger: #f87171;
+      --danger-bg: #7f1d1d;
+      --warning: #fbbf24;
+      --warning-bg: #451a03;
+      --border: #334155;
+      --focus: #fde047;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    body.mode-contrast {
+      --bg: #000000;
+      --surface: #000000;
+      --surface-alt: #111111;
+      --text: #ffffff;
+      --text-muted: #ffff00;
+      --primary: #ffff00;
+      --primary-hover: #ffffff;
+      --primary-soft: #222200;
+      --accent: #00ffff;
+      --accent-soft: #002222;
+      --success: #00ff00;
+      --success-bg: #002200;
+      --danger: #ff6666;
+      --danger-bg: #330000;
+      --warning: #ffff00;
+      --warning-bg: #222200;
+      --border: #ffffff;
+      --focus: #00ffff;
+      --shadow: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: var(--font-size); }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      word-spacing: var(--word-spacing);
+      text-align: left;
+    }
+
+    :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0;
+      background: var(--primary); color: #ffffff;
+      padding: 0.9rem 1.4rem; font-weight: 700; z-index: 10000; text-decoration: none;
+    }
+    body.mode-contrast .skip-link { color: #000000; }
+    .skip-link:focus { left: 1rem; top: 1rem; border-radius: 10px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Erişilebilirlik Çubuğu */
+    .a11y-bar {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--surface); border-bottom: 2px solid var(--border);
+      padding: 0.6rem 1rem; box-shadow: var(--shadow);
+    }
+    .a11y-bar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 0.45rem;
+      align-items: center; justify-content: space-between;
+    }
+    .a11y-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .a11y-label {
+      font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+      margin-right: 0.2rem; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-family: inherit; font-size: 0.84rem; font-weight: 700;
+      padding: 0.44rem 0.8rem; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; transition: background 0.15s, border-color 0.15s; min-height: 40px;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: var(--primary); }
+    .btn[aria-pressed="true"], .btn-primary {
+      background: var(--primary); color: #ffffff; border-color: var(--primary);
+    }
+    body.mode-contrast .btn[aria-pressed="true"], body.mode-contrast .btn-primary { color: #000000; }
+    .btn-tts { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .btn-tts:hover { background: var(--accent); color: #ffffff; }
+    body.mode-contrast .btn-tts:hover { color: #000000; }
+
+    .credit-corner {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.32rem 0.7rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    select.speed-select {
+      font-family: inherit; font-size: 0.84rem; font-weight: 700;
+      padding: 0.38rem 0.55rem; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      min-height: 40px; cursor: pointer; max-width: 200px;
+    }
+
+    #reading-ruler {
+      display: none; position: fixed; left: 0; width: 100%; height: 54px;
+      background: rgba(245, 158, 11, 0.18);
+      border-top: 2px solid rgba(245, 158, 11, 0.65);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.65);
+      pointer-events: none; z-index: 999; transform: translateY(-50%);
+    }
+    body.mode-ruler #reading-ruler { display: block; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 1.35rem 1.1rem 4rem; }
+
+    /* Kapak */
+    .hero {
+      background: var(--surface); border: 2px solid var(--border);
+      border-top: 6px solid var(--primary); border-radius: var(--radius);
+      padding: 1.5rem 1.65rem; margin-bottom: 1.25rem; box-shadow: var(--shadow);
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.25rem 0.72rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--primary-soft); color: var(--text); border: 1px solid var(--primary);
+    }
+    .badge-accent { background: var(--accent-soft); border-color: var(--accent); }
+    .hero h1 { margin: 0 0 0.4rem; font-size: 1.7rem; line-height: 1.25; }
+    .hero-subtitle { margin: 0 0 1rem; color: var(--text-muted); font-size: 1rem; }
+
+    .meta-details {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.75rem 1rem;
+    }
+    .meta-details summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; list-style: none;
+      display: flex; align-items: center; gap: 0.45rem;
+    }
+    .meta-details summary::before { content: "▸"; font-size: 1.05rem; transition: transform 0.2s; }
+    .meta-details[open] summary::before { transform: rotate(90deg); }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.6rem 1.1rem; margin-top: 0.85rem; padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .meta-item dt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .meta-item dd { margin: 0.1rem 0 0; font-size: 0.93rem; font-weight: 500; }
+
+    /* 12 Haftalık Gezinme ve Arama */
+    .course-nav {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 1.2rem 1.35rem;
+      margin-bottom: 1.5rem; box-shadow: var(--shadow);
+    }
+    .course-nav-top {
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      align-items: center; justify-content: space-between; margin-bottom: 0.9rem;
+    }
+    .course-nav-top h2 { margin: 0; font-size: 1.15rem; }
+    .search-box {
+      display: flex; gap: 0.4rem; align-items: center; flex: 1; max-width: 380px;
+    }
+    .search-box input {
+      width: 100%; font-family: inherit; font-size: 0.9rem;
+      padding: 0.48rem 0.8rem; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--surface-alt); color: var(--text);
+      min-height: 40px;
+    }
+    .search-results {
+      display: none; margin-bottom: 0.9rem; padding: 0.85rem 1rem;
+      background: var(--surface-alt); border: 2px solid var(--primary); border-radius: 12px;
+    }
+    .search-results.show { display: block; }
+    .search-res-item {
+      display: block; width: 100%; text-align: left; font-family: inherit; font-size: 0.9rem;
+      padding: 0.55rem 0.75rem; margin-top: 0.4rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .search-res-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .week-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.45rem;
+    }
+    .week-btn {
+      display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+      font-family: inherit; padding: 0.55rem 0.72rem; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .week-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .week-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.mode-contrast .week-btn.active { color: #000000; }
+    .week-btn-top {
+      display: flex; justify-content: space-between; width: 100%;
+      font-size: 0.8rem; font-weight: 700; opacity: 0.9;
+    }
+    .week-btn-title {
+      font-size: 0.82rem; line-height: 1.25; margin-top: 0.2rem;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Aktif Hafta Başlığı */
+    .week-banner {
+      background: var(--primary-soft); border: 2px solid var(--primary);
+      border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.4rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem;
+    }
+    .week-banner h2 { margin: 0 0 0.25rem; font-size: 1.45rem; }
+    .week-banner p { margin: 0; font-size: 0.96rem; color: var(--text-muted); }
+
+    .toc {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 1.1rem 1.35rem; margin-bottom: 1.5rem;
+    }
+    .toc h3 { margin: 0 0 0.7rem; font-size: 1.05rem; }
+    .toc-list {
+      list-style: none; padding: 0; margin: 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.45rem;
+    }
+    .toc-list a {
+      display: block; padding: 0.5rem 0.8rem; border-radius: 10px;
+      background: var(--surface-alt); color: var(--text); text-decoration: none;
+      font-weight: 700; font-size: 0.9rem; border: 2px solid transparent;
+    }
+    .toc-list a:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* Bölüm Kartları */
+    .section-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+      box-shadow: var(--shadow); scroll-margin-top: 86px;
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.65rem; padding-bottom: 0.8rem; margin-bottom: 1.05rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-header h3 {
+      margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 0.55rem;
+    }
+    .sec-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--primary); color: #ffffff; font-size: 0.92rem; flex-shrink: 0;
+    }
+    body.mode-contrast .sec-num { color: #000000; }
+
+    .easy-box {
+      background: var(--warning-bg); border: 2px solid var(--warning);
+      border-left: 8px solid var(--warning); border-radius: 12px;
+      padding: 0.95rem 1.15rem; margin-bottom: 1.1rem;
+    }
+    .easy-box-title { font-weight: 700; font-size: 0.94rem; margin: 0 0 0.4rem; }
+    .easy-box ul { margin: 0; padding-left: 1.2rem; }
+    .easy-box li { margin-bottom: 0.28rem; }
+    body.mode-easy-only .detail-content { display: none; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 0.95rem; margin: 0.9rem 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.85rem; margin: 0.9rem 0; }
+    .info-card {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.1rem;
+    }
+    .info-card h3 { margin: 0 0 0.4rem; font-size: 1.02rem; }
+    .info-card p, .info-card ul { margin: 0.25rem 0 0; }
+    .quote-box {
+      background: var(--primary-soft); border-left: 6px solid var(--primary);
+      border-radius: 10px; padding: 0.9rem 1.15rem; margin: 0.9rem 0; font-style: italic;
+    }
+
+    .diagram-box {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: 12px; padding: 1.1rem; margin: 1.1rem 0;
+    }
+    .diagram-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 0.5rem; margin-bottom: 0.85rem;
+    }
+    .diagram-header h3 { margin: 0; font-size: 1.05rem; }
+    .diagram-alt {
+      margin-top: 0.85rem; background: var(--surface); border: 1px dashed var(--border);
+      border-radius: 8px; padding: 0.7rem 0.95rem; font-size: 0.9rem;
+    }
+    .diagram-alt summary { cursor: pointer; font-weight: 700; }
+
+    .bar-row { margin-bottom: 0.7rem; }
+    .bar-label { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.93rem; margin-bottom: 0.22rem; }
+    .bar-track { width: 100%; height: 20px; background: var(--surface); border: 2px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .proxemic-wrap { display: grid; grid-template-columns: minmax(250px, 320px) 1fr; gap: 1.15rem; align-items: center; }
+    @media (max-width: 720px) { .proxemic-wrap { grid-template-columns: 1fr; } }
+    .prox-svg { width: 100%; max-width: 310px; margin: 0 auto; display: block; }
+    .prox-ring { cursor: pointer; }
+    .prox-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .prox-detail { background: var(--surface); border: 2px solid var(--primary); border-radius: 12px; padding: 0.95rem 1.1rem; }
+    .prox-detail h4 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+
+    .timeline { list-style: none; padding: 0 0 0 1.35rem; margin: 0.9rem 0; border-left: 4px solid var(--primary); }
+    .timeline li { position: relative; padding: 0.55rem 0 0.9rem 0.95rem; }
+    .timeline li::before {
+      content: ""; position: absolute; left: -1.9rem; top: 0.85rem;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: var(--primary); border: 3px solid var(--surface);
+    }
+    .timeline-era {
+      display: inline-block; font-weight: 700; font-size: 0.84rem;
+      padding: 0.12rem 0.5rem; border-radius: 6px; background: var(--primary-soft); margin-bottom: 0.2rem;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 0.9rem 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 2px solid var(--border); }
+    th, td { padding: 0.7rem 0.85rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--primary-soft); font-weight: 700; }
+
+    .do-card { background: var(--success-bg); border: 2px solid var(--success); border-radius: 12px; padding: 1.05rem 1.15rem; }
+    .dont-card { background: var(--danger-bg); border: 2px solid var(--danger); border-radius: 12px; padding: 1.05rem 1.15rem; }
+    .do-card h4, .dont-card h4 { margin: 0 0 0.55rem; font-size: 1.05rem; }
+    .do-card ul, .dont-card ul { margin: 0; padding-left: 1.2rem; }
+    .do-card li, .dont-card li { margin-bottom: 0.4rem; }
+
+    /* Quiz */
+    .quiz-progress {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 0.5rem; background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: 10px; padding: 0.7rem 1rem; margin-bottom: 1.1rem; font-weight: 700;
+    }
+    .quiz-item {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: 12px; padding: 1.1rem; margin-bottom: 1rem;
+    }
+    .quiz-q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.65rem; margin-bottom: 0.75rem; }
+    .quiz-q-text { font-weight: 700; margin: 0; font-size: 1rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.45rem; }
+    .quiz-opt {
+      display: flex; align-items: flex-start; gap: 0.55rem; width: 100%; text-align: left;
+      font-family: inherit; font-size: 0.94rem; padding: 0.7rem 0.9rem;
+      border-radius: 10px; border: 2px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .quiz-opt.correct { background: var(--success-bg); border-color: var(--success); font-weight: 700; }
+    .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); }
+    .quiz-feedback { margin-top: 0.7rem; padding: 0.7rem 0.95rem; border-radius: 8px; font-weight: 700; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-bg); border: 2px solid var(--success); }
+    .quiz-feedback.err { background: var(--danger-bg); border: 2px solid var(--danger); }
+
+    /* Önceki / Sonraki Hafta */
+    .pager {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2rem;
+    }
+
+    footer {
+      text-align: center; color: var(--text-muted); font-size: 0.88rem;
+      padding-top: 1.4rem; border-top: 2px solid var(--border);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#hafta-icerik" class="skip-link">Hafta içeriğine atla</a>
+  <div id="reading-ruler" aria-hidden="true"></div>
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ERİŞİLEBİLİRLİK ARAÇ ÇUBUĞU -->
+  <header class="a11y-bar" role="region" aria-label="Erişilebilirlik Araç Çubuğu">
+    <div class="a11y-bar-inner">
+      <div class="a11y-group">
+        <span class="credit-corner">Geliştirme ve Tasarım: ERDOĞAN BİRİNCİ</span>
+      </div>
+      <div class="a11y-group">
+        <span class="a11y-label">Yazı:</span>
+        <button type="button" class="btn" id="btn-font-dec" aria-label="Yazıyı küçült">A−</button>
+        <button type="button" class="btn" id="btn-font-reset" aria-label="Varsayılan yazı boyutu">A</button>
+        <button type="button" class="btn" id="btn-font-inc" aria-label="Yazıyı büyüt">A+</button>
+      </div>
+      <div class="a11y-group">
+        <span class="a11y-label">Görünüm:</span>
+        <button type="button" class="btn" id="btn-dyslexia" aria-pressed="false">Disleksi Dostu</button>
+        <button type="button" class="btn" id="btn-easy" aria-pressed="false">Sadece Hap Bilgiler</button>
+        <button type="button" class="btn" id="btn-ruler" aria-pressed="false">Okuma Cetveli</button>
+        <button type="button" class="btn" id="btn-dark" aria-pressed="false">Koyu Tema</button>
+        <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Yüksek Kontrast</button>
+      </div>
+      <div class="a11y-group">
+        <span class="a11y-label">Sesli:</span>
+        <button type="button" class="btn btn-tts" id="btn-tts-all" aria-label="Aktif haftayı sesli dinle">▶ Haftayı Dinle</button>
+        <button type="button" class="btn" id="btn-tts-stop" aria-label="Sesli okumayı durdur">■ Durdur</button>
+        <select id="tts-voice" class="speed-select" aria-label="Türkçe ses seçimi">
+          <option value="">Varsayılan Türkçe Ses</option>
+        </select>
+        <select id="tts-rate" class="speed-select" aria-label="Okuma hızı">
+          <option value="0.8">0.8x Yavaş</option>
+          <option value="1" selected>1.0x Normal</option>
+          <option value="1.2">1.2x</option>
+          <option value="1.5">1.5x Hızlı</option>
+          <option value="1.75">1.75x</option>
+          <option value="2.0">2.0x Çok Hızlı</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KAPAK VE KİMLİK BİLGİLERİ -->
+    <section class="hero" aria-labelledby="sayfa-baslik">
+      <div class="hero-badges">
+        <span class="badge">Tam Müfredat • 12 Hafta</span>
+        <span class="badge badge-accent">Evrensel Tasarım (UDL) • WCAG 2.1</span>
+        <span class="badge" id="overall-progress">Tamamlanan: 0 / 12 Hafta</span>
+      </div>
+      <h1 id="sayfa-baslik">Erişilebilir Protokol ve Sosyal Davranış Rehberi</h1>
+      <p class="hero-subtitle">Recep Tayyip Erdoğan Üniversitesi • Sosyal Bilimler MYO • Büro Yönetimi ve Yönetici Asistanlığı</p>
+
+      <details class="meta-details">
+        <summary>Çalışmanın Kimlik Bilgilerini Göster / Gizle</summary>
+        <dl class="meta-grid">
+          <div class="meta-item"><dt>Kurum</dt><dd>Recep Tayyip Erdoğan Üniversitesi</dd></div>
+          <div class="meta-item"><dt>Birim</dt><dd>Sosyal Bilimler Meslek Yüksekokulu</dd></div>
+          <div class="meta-item"><dt>Program</dt><dd>Büro Yönetimi ve Yönetici Asistanlığı</dd></div>
+          <div class="meta-item"><dt>Hazırlayan</dt><dd>Öğr. Gör. Dr. Seyhan DAŞTAN KARADOĞAN</dd></div>
+          <div class="meta-item"><dt>Ders</dt><dd>Protokol ve Sosyal Davranış</dd></div>
+          <div class="meta-item"><dt>Hedef Grup</dt><dd>Görme ve işitme yetersizliği olan, öğrenme güçlüğü yaşayan öğrenciler</dd></div>
+          <div class="meta-item"><dt>Amaç</dt><dd>Eğitimde fırsat eşitliği ve erişilebilirliğin desteklenmesi</dd></div>
+          <div class="meta-item"><dt>Hazırlanma Tarihi</dt><dd>25 Aralık 2026</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- 12 HAFTALIK GEZİNME VE ARAMA -->
+    <nav class="course-nav" aria-label="12 Haftalık Ders Modülleri">
+      <div class="course-nav-top">
+        <h2>📚 Hafta Seçimi (1–12. Hafta)</h2>
+        <div class="search-box">
+          <label for="search-input" class="sr-only">Tüm 12 haftada konu ara</label>
+          <input type="search" id="search-input" placeholder="Tüm haftalarda ara (ör. bayrak, LCV, makam, kravat)..." />
+        </div>
+      </div>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+      <div id="week-grid" class="week-grid" role="tablist" aria-label="Haftalar"></div>
+    </nav>
+
+    <!-- AKTİF HAFTA İÇERİĞİ -->
+    <div id="hafta-icerik" tabindex="-1"></div>
+
+    <footer>
+      <p><strong>Recep Tayyip Erdoğan Üniversitesi — Sosyal Bilimler Meslek Yüksekokulu</strong></p>
+      <p>Büro Yönetimi ve Yönetici Asistanlığı Programı • Öğr. Gör. Dr. Seyhan DAŞTAN KARADOĞAN</p>
+      <p><em>Erişilebilir Protokol ve Sosyal Davranış Rehberi • 12 Haftalık Tam Sürüm (25 Aralık 2026)</em></p>
+    </footer>
+  </main>
+
+  <script>
+    const WEEKS_DATA = [{"id": 1, "short": "1. Hafta", "title": "Protokolün Anlamı, Proksemik, Tarihçe ve Temel İlkeler", "subtitle": "Protokolün anlam ve önemi, uygulandığı yerler, iletişim mesafeleri (proksemik), tarihçe, görgü ve 7 temel ilke", "sections": [{"num": "1", "title": "Protokolün Anlam ve Önemi", "easy": ["<strong>Protokol<\/strong>, resmi ortamlarda ve törenlerde kimin önde geleceğini ve nasıl davranılacağını belirleyen kurallardır.", "Temel amaç: <strong>bireyin, kurumun ve devletin onurunu ve saygınlığını korumaktır.<\/strong>", "Bir yöneticinin başarısında protokol (temsil niteliği) <strong>%34<\/strong> ile en büyük paya sahiptir."], "html": "\n                <div class=\"quote-box\"><strong>Tanım (Fransızca “protocole”):<\/strong> “Resmi ilişkilerde ve törenlerde önde gelme hakkı ve törensel davranış konusunda uyulması gereken kurallar bütünüdür.” (Robert, 1992)<\/div>\n                <p>Protokol kurallarını bilmek kişiye <strong>güven verir, üstünlük ve saygınlık kazandırır<\/strong>. Bu kurallara uyan kişi iş yaşamında fark edilir, tercih edilir ve yükselir. Uymayan kişi ise önce kendisinin, sonra unvanının, kurumunun ve yurt dışında devletin itibarını düşürür.<\/p>\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Bir Yöneticinin Başarı Dağılımı Grafiği\">\n                  <div class=\"diagram-header\">\n                    <h3>📊 Görsel Şema: Bir Yöneticinin Başarısı Nelerden Oluşur?<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Bir yöneticinin başarısı üç ana parçadan oluşur: Yüzde 33 kişiliği, yüzde 33 işi yani bilgi ve becerisi, ve en yüksek pay olan yüzde 34 protokol yani temsil niteliği. Başarı protokolde gizlidir.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <div class=\"bar-row\"><div class=\"bar-label\"><span>Kişiliği<\/span><span>%33<\/span><\/div><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:33%;background:#3b82f6;\"><\/div><\/div><\/div>\n                  <div class=\"bar-row\"><div class=\"bar-label\"><span>İşi (Bilgi ve Becerisi)<\/span><span>%33<\/span><\/div><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:33%;background:#0d9488;\"><\/div><\/div><\/div>\n                  <div class=\"bar-row\"><div class=\"bar-label\"><span>Protokol (Temsil Niteliği) — En Büyük Pay<\/span><span>%34<\/span><\/div><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:34%;background:#d97706;\"><\/div><\/div><\/div>\n                  <details class=\"diagram-alt\"><summary>Görselin Sözel Betimlemesi<\/summary><p>Üç yatay çubuktan oluşan grafik, yönetici başarısının %33'ünü kişiliğin, %33'ünü mesleki bilgi ve becerinin, %34'ünü ise protokol ve temsil niteliğinin oluşturduğunu gösterir.<\/p><\/details>\n                <\/div>\n                "}, {"num": "2", "title": "Uygulandığı Yerler ve Yaşam Alanları", "easy": ["Protokolün <strong>tam uygulandığı 5 yer<\/strong>: Makam odaları, resmi otomobiller, toplantılar, törenler, resmi davet ve ziyafetler.", "<strong>Kamusal (resmi) alanda<\/strong> protokol kuralları; <strong>sosyal alanda<\/strong> görgü ve nezaket kuralları uygulanır.", "Protokol açısından kamusallık mekâna değil, <strong>etkinliğin resmi olmasına<\/strong> bağlıdır."], "html": "\n                <div class=\"grid-3\">\n                  <div class=\"info-card\"><h3>🏛️ 1. Makam Odaları<\/h3><p>Yöneticilerin resmi görevlerini yürüttüğü odalar.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🚘 2. Resmi Otomobiller<\/h3><p>Makam araçlarında oturma ve iniş-biniş düzeni.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🤝 3. Toplantılar<\/h3><p>Resmi toplantılar, seminerler ve konferanslar.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🎖️ 4. Törenler<\/h3><p>Milli, resmi, kurumsal törenler ve imza etkinlikleri.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🍽️ 5. Davet ve Ziyafetler<\/h3><p>Resmi yemekler, kokteyller ve konuk ağırlama.<\/p><\/div>\n                <\/div>\n                <div class=\"table-wrap\"><table><thead><tr><th>Yaşam Alanı<\/th><th>Kapsamı<\/th><th>Uygulanan Kurallar<\/th><\/tr><\/thead><tbody>\n                  <tr><td><strong>Kamusal (Resmi) Alan<\/strong><\/td><td>Devlet ve kamu yöneticilerinin resmi sıfatla görev yaptığı, resmi toplantı ve törenlerin düzenlendiği etkinlikler.<\/td><td><strong>Protokol Kuralları<\/strong><\/td><\/tr>\n                  <tr><td><strong>Sosyal Alan<\/strong><\/td><td>Halka açık hizmet alanları, kulüpler, dernekler, tiyatro, sinema ve günlük toplumsal ilişkiler.<\/td><td><strong>Görgü ve Nezaket Kuralları<\/strong><\/td><\/tr>\n                  <tr><td><strong>Özel Alan<\/strong><\/td><td>Aile ve yakın çevreyle paylaşılan özel yaşam alanı.<\/td><td><strong>Görgü ve Aile İçi Değerler<\/strong><\/td><\/tr>\n                <\/tbody><\/table><\/div>\n                "}, {"num": "3", "title": "İnsanlar Arası İlişkilerde Mesafe (Proksemik)", "easy": ["<strong>Proksemik<\/strong> (Edward T. Hall, 1963), iletişimde fiziksel mesafe kurallarını inceler.", "<strong>0–25 cm:<\/strong> Mahrem alan • <strong>25–100 cm:<\/strong> Kişisel alan.", "<strong>100–250 cm:<\/strong> Sosyal alan (resmi ilişkiler) • <strong>250 cm+:<\/strong> Genel alan (yabancılar)."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Etkileşimli Proksemik Mesafe Diyagramı\">\n                  <div class=\"diagram-header\">\n                    <h3>🧭 Etkileşimli Şema: 4 İletişim Mesafesi<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Proksemik mesafe şeması dört halkadan oluşur: 0 ile 25 santimetre mahrem alan, 25 ile 100 santimetre kişisel alan, 100 ile 250 santimetre resmi ilişkilerin kurulduğu sosyal alan, 250 santimetre ve üzeri ise genel alandır.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <div class=\"proxemic-wrap\">\n                    <svg class=\"prox-svg\" viewBox=\"0 0 320 320\" role=\"img\" aria-label=\"İç içe dört halkadan oluşan proksemik mesafe diyagramı\">\n                      <circle class=\"prox-ring\" data-zone=\"genel\" cx=\"160\" cy=\"160\" r=\"150\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Genel Alan: 250 santimetre ve üzeri\" />\n                      <circle class=\"prox-ring\" data-zone=\"sosyal\" cx=\"160\" cy=\"160\" r=\"112\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Sosyal Alan: 100 ile 250 santimetre\" />\n                      <circle class=\"prox-ring\" data-zone=\"kisisel\" cx=\"160\" cy=\"160\" r=\"74\" fill=\"#99f6e4\" stroke=\"#0f766e\" stroke-width=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Kişisel Alan: 25 ile 100 santimetre\" />\n                      <circle class=\"prox-ring\" data-zone=\"mahrem\" cx=\"160\" cy=\"160\" r=\"38\" fill=\"#fde68a\" stroke=\"#b45309\" stroke-width=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Mahrem Alan: 0 ile 25 santimetre\" />\n                      <text x=\"160\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">0-25 cm<\/text>\n                      <text x=\"160\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">25-100 cm<\/text>\n                      <text x=\"160\" y=\"68\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">100-250 cm<\/text>\n                      <text x=\"160\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">250 cm+<\/text>\n                    <\/svg>\n                    <div>\n                      <div class=\"prox-tabs\" role=\"tablist\" aria-label=\"Proksemik alan seçenekleri\">\n                        <button type=\"button\" class=\"btn\" role=\"tab\" data-zone=\"mahrem\" aria-selected=\"true\" aria-pressed=\"true\">1. Mahrem (0–25 cm)<\/button>\n                        <button type=\"button\" class=\"btn\" role=\"tab\" data-zone=\"kisisel\" aria-selected=\"false\" aria-pressed=\"false\">2. Kişisel (25–100 cm)<\/button>\n                        <button type=\"button\" class=\"btn\" role=\"tab\" data-zone=\"sosyal\" aria-selected=\"false\" aria-pressed=\"false\">3. Sosyal (100–250 cm)<\/button>\n                        <button type=\"button\" class=\"btn\" role=\"tab\" data-zone=\"genel\" aria-selected=\"false\" aria-pressed=\"false\">4. Genel (250 cm+)<\/button>\n                      <\/div>\n                      <div id=\"prox-detail\" class=\"prox-detail\" aria-live=\"polite\">\n                        <h4>1. Mahrem (Özel) Alan — 0–25 cm (İçli-Dışlı Mesafe)<\/h4>\n                        <p>Gövdeden itibaren 25 cm'lik alanı kapsar. Vücut temasına ve aşırı yakınlık duyulan kişilere izin verilen en iç çemberdir.<\/p>\n                      <\/div>\n                    <\/div>\n                  <\/div>\n                <\/div>\n                "}, {"num": "4", "title": "Protokolün Tarihçesi ve Sosyal Davranış", "easy": ["Osmanlı'da ilk protokol kuralları <strong>Fatih Sultan Mehmed<\/strong>'in <em>Kanunname-i Âl-i Osman<\/em>'ında yer alır.", "<strong>Kanunî Sultan Süleyman<\/strong> ilk Protokol Dairesi'ni (<em>Teşrîfat-ı Divan-ı Hümayun<\/em>) kurdu.", "Cumhuriyet'te yetki <strong>Ocak 1927 (4611 sayılı Kararname)<\/strong> ile <strong>Dışişleri Bakanlığı Protokol Genel Müdürlüğü<\/strong>'ne verildi.", "Sosyal davranışın üç temeli: <strong>Terbiye, Nezaket ve Zarafet<\/strong>."], "html": "\n                <ol class=\"timeline\">\n                  <li><span class=\"timeline-era\">Antik Yunan<\/span><p>Elçilerin dokunulmazlığı gibi ilk diplomasi kuralı Yunanlılar tarafından uygulandı.<\/p><\/li>\n                  <li><span class=\"timeline-era\">14. yy — Roma, Venedik &amp; Fransa<\/span><p>Romalılar bir sanat olarak benimsedi; ilk diplomasi okulu Venedik'te açıldı; Fransızlar protokole önem verdi.<\/p><\/li>\n                  <li><span class=\"timeline-era\">Osmanlı — Fatih Sultan Mehmed<\/span><p>İlk kez <strong>Kanunname-i Âl-i Osman<\/strong>'da protokol kuralları belirlendi.<\/p><\/li>\n                  <li><span class=\"timeline-era\">Osmanlı — Kanunî Sultan Süleyman<\/span><p><strong>Teşrifat Nizamnamesi<\/strong> düzenlendi ve <strong>Teşrîfat-ı Divan-ı Hümayun (Protokol Dairesi)<\/strong> kuruldu.<\/p><\/li>\n                  <li><span class=\"timeline-era\">Türkiye Cumhuriyeti — Ocak 1927<\/span><p>Atatürk imzalı <strong>4611 sayılı Kararname<\/strong> ile yetki <strong>T.C. Dışişleri Bakanlığı Protokol Genel Müdürlüğü<\/strong>'ne verildi.<\/p><\/li>\n                <\/ol>\n                <div class=\"quote-box\"><strong>Görgü:<\/strong> “Nezaket kuralları üzerinde bilgi sahibi olan ve onları uygulamasını bilen bir insanın vasfıdır.” Terbiye, nezaket ve zarafet protokol uygulamalarına anlam kazandırır.<\/div>\n                "}, {"num": "5", "title": "Protokolde 7 Temel İlke ve Kural", "easy": ["7 temel ilke: <strong>Saygı ve Nezaket, Onur ve İtibar, Temsil, Öndegelme, Öncegelme, Denklik, Karşılıklılık.<\/strong>", "<strong>Öndegelme (Dikey):<\/strong> Hiyerarşik üstlük (Makam unvanı, kuruluş tarihi, rütbe).", "<strong>Öncegelme (Yatay):<\/strong> Eşitler arası kıdem (Göreve başlama, mezuniyet, yaş, alfabetik sıra).", "<strong>Denklik:<\/strong> Bakan yazısına bakan, müdür yazısına müdür cevap verir."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>1. Saygı ve Nezaket<\/h3><p>Makam ve resmi unvan esastır; kişisel unvan, yaş ve cinsiyet makamın protokoldeki yerini değiştirmez.<\/p><\/div>\n                  <div class=\"info-card\"><h3>2. Onur ve İtibar<\/h3><p>Kişiye, kuruma ve devlete hak ettiği saygıyı göstermektir.<\/p><\/div>\n                  <div class=\"info-card\"><h3>3. Temsil<\/h3><p>Kimse kendisini değil kurumunu ve makamını temsil eder. <strong>Temsil yetkisi olanlar:<\/strong> Kurum Amiri, Yönetici Vekili, Yönetici Temsilcisi, Bölge/İl Müdürü, Yöneticinin Eşi.<\/p><\/div>\n                  <div class=\"info-card\"><h3>4. Öndegelme (Dikey Sıralama)<\/h3><p>Hiyerarşik üstlük hakkıdır. Ölçütler: <strong>Makam Unvanı<\/strong>, <strong>Kuruluş Tarihi<\/strong>, <strong>Üst Unvan/Rütbe<\/strong>.<\/p><\/div>\n                  <div class=\"info-card\"><h3>5. Öncegelme (Yatay Sıralama)<\/h3><p>Eşitler arasında kıdemli olmaktır. Ölçütler: <strong>Göreve başlama tarihi, mezuniyet tarihi/derecesi, yaş, alfabetik sıra<\/strong>.<\/p><\/div>\n                  <div class=\"info-card\"><h3>6. Denklik &amp; 7. Karşılıklılık<\/h3><p><strong>Denklik:<\/strong> Herkes kendi dengine muhataptır. <strong>Karşılıklılık:<\/strong> Bir ülkenin vize/seyahat kısıtlamasına diğer ülkenin aynı şekilde karşılık vermesi.<\/p><\/div>\n                <\/div>\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"4 Altın Öncelik Adımı\">\n                  <div class=\"diagram-header\"><h3>🪜 4 Altın Öncelik Adımı<\/h3><button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Öncelik sıralaması dört adımdır: Bir, makam unvan veya rütbe sahibi önde gelir. İki, eşit unvanda kıdemli olan önce gelir. Üç, makam yoksa hanım önce gelir. Dört, aynı cinsiyette yaşlı olan önce gelir.\">🔊 Şemayı Betimle<\/button><\/div>\n                  <ol><li><strong>Makam, unvan, rütbe sahibi<\/strong> önde gelir.<\/li><li><strong>Aynı unvan/rütbede<\/strong> kıdemli olan önce gelir (yatay).<\/li><li><strong>Makam yoksa<\/strong> hanım önce gelir.<\/li><li><strong>İkisi de aynı cinsiyetteyse<\/strong> yaşlı olan önce gelir.<\/li><\/ol>\n                <\/div>\n                "}], "do": ["Resmi ortamlarda daima <strong>kurumunu ve makamını temsil ettiğini<\/strong> hatırla.", "Resmi ilişkilerde <strong>100–250 cm (sosyal alan)<\/strong> mesafesini koru.", "Yazışma ve kabullerde <strong>düzey eşitliği (denklik)<\/strong> ilkesine uy.", "Eşit düzeydeki kişileri sıralarken <strong>yatay sıralama (kıdem/alfabetik)<\/strong> uygula."], "dont": ["Kamusal alanda yaş veya cinsiyet nedeniyle <strong>hiyerarşik protokol sırasını bozma<\/strong>.", "Resmi görüşmelerde kişisel/mahrem alana (<strong>100 cm altına<\/strong>) gereksiz yaklaşma.", "Üst makam imzalı resmi yazıya <strong>alt düzey imza ile yanıt verme<\/strong>.", "Sosyal alan kurallarıyla resmi protokol kurallarını birbirine karıştırma."], "quiz": [{"q": "1. Protokol kurallarının kullanım alanları nerelerdir?", "opts": ["A) Aile içi toplantılar ve sosyal hayat", "B) İşyerlerinde amirlerle yapılan toplantılar", "C) Devlet törenleri, diplomatik ilişkiler ve resmi ilişkiler", "D) Hiçbiri"], "ans": 2, "exp": "Protokol kuralları devlet törenleri, diplomatik ilişkiler ve resmi ilişkilerde uygulanır."}, {"q": "2. “Resmî ilişkilerde ve törenlerde önde gelme hakkı ve biçimsel davranışlar konusunda uyulması gereken kurallar bütünü” tanımı hangi kavrama aittir?", "opts": ["A) Protokol kuralı", "B) Anlaşma kuralı", "C) İletişim", "D) Sözsüz anlaşma", "E) Duyurum"], "ans": 0, "exp": "Bu tanım Robert (1992) tarafından yapılan protokol kuralı tanımıdır."}, {"q": "3. Aşağıdakilerden hangisi protokol tanımı içinde yer almaz?", "opts": ["A) Dar anlamda kamuya ait belgelerin ve anlaşmaların tutanakları demektir.", "B) Karşılıklı bilgi almak, bilgi vermektir.", "C) Asıl amacı devlete, kuruma ve kişiye layık olduğu önemi vermek; kurumsal onuru korumaktır.", "D) Geniş anlamda devlet ve diplomasi alanındaki törenlerde ve resmî ilişkilerde uyulması gereken kurallardır."], "ans": 1, "exp": "Karşılıklı bilgi almak ve vermek iletişim kavramıdır, protokol tanımı değildir."}, {"q": "4. Protokol kuralları ile ilgili aşağıdaki ifadelerden hangisi yanlıştır?", "opts": ["A) Kurumların karşılıklı ilişkilerini düzenler.", "B) Kamu ve diplomatik alanda uyulması gereken kuralları ifade eder.", "C) Kamusal ve kurumsal alanda onuru ve itibarı korur.", "D) Ürün yönetiminden müşteri yönetimine yönelmeyi ifade eder.", "E) Neyin, nerede, nasıl yapılacağını kurallara bağlar."], "ans": 3, "exp": "Ürün yönetiminden müşteri yönetimine yönelme pazarlama kavramıdır."}, {"q": "5. Türkiye’de devlet protokolünün yürütülmesinden sorumlu kamu kuruluşu hangisidir?", "opts": ["A) T.C. Dışişleri Bakanlığı, Protokol Genel Müdürlüğü", "B) T.C. Turizm Bakanlığı, Diplomatik İşler Genel Başkanlığı", "C) T.C. Gümrük ve Ticaret Bakanlığı", "D) T.C. Milletler Arası İlişkiler, Protokol Dairesi Başkanlığı"], "ans": 0, "exp": "Ocak 1927 tarihli 4611 sayılı Kararname ile yetki Dışişleri Bakanlığı Protokol Genel Müdürlüğü’ne verilmiştir."}, {"q": "6. Hangisi protokolde “öncegelme” ile ilgili konular arasında yer almamaktadır?", "opts": ["A) Kuruma giriş tarihi", "B) Anayasal ve Yasal Sıra", "C) Mezuniyet derecesi", "D) Mezuniyet tarihi", "E) Göreve başlama tarihi"], "ans": 1, "exp": "Anayasal ve yasal sıra hiyerarşik öndegelme ölçütüdür; diğerleri eşitler arası öncegelme ölçütleridir."}, {"q": "7. Bakan imzasıyla gelen bir yazıya, bakan imzasıyla yanıt verilmesi protokolün temel ilkelerinden hangisidir?", "opts": ["A) Öndegelme", "B) Öncegelme", "C) Denklik", "D) Temsil", "E) Otorite"], "ans": 2, "exp": "Düzey eşitliği ve denklik ilkesi gereği herkes kendi dengine muhataptır."}, {"q": "8. Bir ülke vize sınırlaması koyarsa diğer ülke de aynı sınırlamayı koyar. Bu uygulama hangi ilkeyle açıklanır?", "opts": ["A) Karşılıklılık", "B) Saygı ve Nezaket", "C) Düzey Eşitliği", "D) Hukuki Yaptırım", "E) Öncelik-Sonralık Sıra Düzeni"], "ans": 0, "exp": "Devletlerarası ilişkilerde aynı tutumla karşılık verilmesi Karşılıklılık ilkesidir."}, {"q": "9. “Aynı rütbeyi taşıyan subay ve polislerden kıdemleri önce olan protokolde önde yer alır.” Bu kural hangi kavramla açıklanır ve nasıl sıralanır?", "opts": ["A) Önce Gelme Kuralı – Dikey Sıralama", "B) Önde Gelme Kuralı – Yatay Sıralama", "C) Önde Gelme Kuralı – Dikey Sıralama", "D) Düzey Eşitliği Kuralı – Yatay Sıralama", "E) Önce Gelme Kuralı – Yatay Sıralama"], "ans": 4, "exp": "Eşit rütbedekiler arasında kıdeme göre sıralama Önce Gelme kuralıdır ve Yatay Sıralama yapılır."}, {"q": "10. Aşağıdakilerden hangisi protokolün temel ilkelerinden biri değildir?", "opts": ["A) Saygı", "B) Nezaket", "C) Önde gelme", "D) Özür dilemek", "E) Temsil"], "ans": 3, "exp": "Özür dilemek bir nezaket davranışıdır, protokolün 7 temel ilkesi arasında yer almaz."}]}, {"id": 2, "short": "2. Hafta", "title": "Davet, Ziyafet, Konuk Ağırlama ve İkram Protokolü", "subtitle": "Yemek davet türleri, LCV kuralları, masa oturma düzenleri, sofra ve çatal-bıçak görgü kuralları", "sections": [{"num": "1", "title": "Yemek Davet Türleri ve Davetiye (LCV) Kuralları", "easy": ["Üç yemek daveti türü vardır: <strong>Gayri resmi<\/strong> (garsonsuz), <strong>Yarı resmi<\/strong> (garsonlu) ve <strong>Resmi<\/strong> (tam protokol, akşam yemeği, koyu kıyafet).", "<strong>L.C.V.<\/strong> = <em>Lütfen Cevap Veriniz<\/em> (yabancılar için R.S.V.P.). Cumhurbaşkanlığı davetiyelerinde LCV olmaz, katılım zorunludur.", "Resmi ziyafetlerde servis <strong>şeref misafirinden<\/strong> başlar, <strong>en son ev sahibine<\/strong> sunulur."], "html": "\n                <div class=\"grid-3\">\n                  <div class=\"info-card\"><h3>🏠 Gayri Resmi Davet<\/h3><p>Garsonsuzdur, yüz yüze/telefonla davet edilir. 2–3 çeşit yemek sunulur.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🍽️ Yarı Resmi Davet<\/h3><p>Garsonlar servis yapar. Ev sahibesi konukları onur konuğuna tanıştırır; ayrılış zamanını <strong>onur konuğu<\/strong> belirler.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🎖️ Resmi Yemek Daveti<\/h3><p>Akşam yemeğidir, basılı davetiye ve <strong>Yer Müşiri<\/strong> (oturma şeması) kullanılır, 8+ kişi, koyu takım, 5–7 çeşit yemek bulunur.<\/p><\/div>\n                <\/div>\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🥂 Resepsiyon vs. Kokteyl vs. Büfe<\/h3><ul><li><strong>Büfeli Yemek:<\/strong> Self-servistir; sadece onur konuklarına yer ayrılır.<\/li><li><strong>Resepsiyon:<\/strong> Kabul hattı vardır, koyu renk elbise giyilir.<\/li><li><strong>Kokteyl:<\/strong> Resepsiyondan daha az resmidir, kabul hattı yoktur.<\/li><li><strong>Supper:<\/strong> Tiyatro/opera sonrası geç saatte hafif büfe.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>✉️ L.C.V. (Lütfen Cevap Veriniz) Kuralları<\/h3><ul><li><strong>LCV:<\/strong> Lütfen cevap veriniz.<\/li><li><strong>LCV (mazeret için):<\/strong> Yalnızca mazeret varsa bildiriniz.<\/li><li><strong>LCV (hatırlatma):<\/strong> Sadece hatırlatma amaçlıdır, cevap verilmez.<\/li><li><strong>Cumhurbaşkanlığı davetleri:<\/strong> LCV bulunmaz (vefat, ağır hastalık veya çok uzakta olma dışında katılım zorunludur).<\/li><\/ul><\/div>\n                <\/div>\n                "}, {"num": "2", "title": "Resmi Davetlerde Oturma Düzenleri", "easy": ["Eşsiz 12 kişilik uzun masada <strong>Ev Sahibi<\/strong> ile <strong>Onur Konuğu<\/strong> uzun kenarların <strong>tam ortasında karşılıklı<\/strong> oturur.", "1 numaralı (en önemli) konuk daima <strong>ev sahibinin sağında<\/strong> oturur.", "En eşitlikçi yemek masası <strong>yuvarlak masadır<\/strong>; ev sahibi yine konuğu sağına alır."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"12 Kişilik Resmi Yemek Masası Oturma Düzeni\">\n                  <div class=\"diagram-header\">\n                    <h3>🪑 Görsel Şema: 12 Kişilik Uzun Masada Oturma Düzeni (Eşsiz)<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"12 kişilik uzun masada ev sahibi ve onur konuğu uzun kenarların tam ortasında karşılıklı oturur. Ev sahibinin sağında 1 numaralı en önemli konuk, solunda 3 numaralı konuk oturur. Onur konuğunun sağında 2 numaralı, solunda 4 numaralı konuk oturur. Numaralar merkezden uçlara doğru büyüyerek dağılır.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 640 190\" style=\"width:100%;max-width:640px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Dikdörtgen yemek masasında ev sahibi ve onur konuğunun uzun kenar ortasında karşılıklı oturduğu düzen\">\n                    <rect x=\"60\" y=\"65\" width=\"520\" height=\"60\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n                    <text x=\"320\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\">RESMİ YEMEK MASASI (12 Kişilik — Uzun Kenar Ortası)<\/text>\n                    <!-- Üst sıra -->\n                    <rect x=\"75\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"102\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">9<\/text>\n                    <rect x=\"145\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"172\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">5<\/text>\n                    <rect x=\"215\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"242\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">1<\/text>\n                    <rect x=\"280\" y=\"14\" width=\"80\" height=\"40\" rx=\"8\" fill=\"#1d4ed8\"/><text x=\"320\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#ffffff\">Ev Sahibi<\/text>\n                    <rect x=\"370\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"397\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">3<\/text>\n                    <rect x=\"440\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"467\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">7<\/text>\n                    <rect x=\"510\" y=\"18\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"537\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">11<\/text>\n                    <!-- Alt sıra -->\n                    <rect x=\"75\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"102\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">12<\/text>\n                    <rect x=\"145\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"172\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">8<\/text>\n                    <rect x=\"215\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"242\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">4<\/text>\n                    <rect x=\"275\" y=\"136\" width=\"90\" height=\"40\" rx=\"8\" fill=\"#0f766e\"/><text x=\"320\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#ffffff\">Onur Konuğu<\/text>\n                    <rect x=\"375\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"402\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">2<\/text>\n                    <rect x=\"440\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"467\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">6<\/text>\n                    <rect x=\"510\" y=\"138\" width=\"55\" height=\"34\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"537\" y=\"160\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">10<\/text>\n                  <\/svg>\n                  <details class=\"diagram-alt\"><summary>Görselin Sözel Betimlemesi<\/summary><p>Dikdörtgen masanın üst uzun kenar ortasında Ev Sahibi, tam karşısında alt uzun kenar ortasında Onur Konuğu oturur. Üst sıra soldan sağa: 9, 5, 1, Ev Sahibi, 3, 7, 11. Alt sıra soldan sağa: 12, 8, 4, Onur Konuğu, 2, 6, 10. Eşli davetlerde kadın-erkek dengesi gözetilir; Romen rakamları hanımları gösterir.<\/p><\/details>\n                <\/div>\n                "}, {"num": "3", "title": "Sofra Düzeni, Peçete ve Çatal-Bıçak Kuralları", "easy": ["<strong>Soldaki yiyecekler<\/strong> (ekmek/salata) ve <strong>sağdaki içecekler<\/strong> bize aittir.", "Çatallar <strong>solda<\/strong>, bıçak ve kaşık <strong>sağda<\/strong> yer alır. Servis sağdan, boş tabak toplama soldan yapılır.", "Yemek sırasında çatal-bıçak <strong>ters V<\/strong>; yemek bitince <strong>tabakta paralel (ağzı yukarı)<\/strong> bırakılır.", "Protokol sofrasında <strong>kürdan, kül tablası, sarımsak/soğan<\/strong> bulunmaz; cep telefonu masaya konmaz."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Resmi Masa Servis Düzeni\">\n                  <div class=\"diagram-header\">\n                    <h3>🍴 Görsel Şema: Resmi Sofra ve Kuver Düzeni (En az 60 cm alan)<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Resmi sofra düzeninde soldan sağa sırasıyla: En solda salata ve ekmek tabağı, yanında dıştan içe doğru antre, esas yemek ve salata çatalları bulunur. Ortada servis tabağı ve içinde katlı peçete ile yer kartı vardır. Servis tabağının üstünde tatlı çatalı veya kaşığı yer alır. Sağda ise içten dışa esas yemek bıçağı, balık bıçağı ve çorba kaşığı; bıçakların üst kısmında ise küçükten büyüğe bardaklar dizilir.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 600 185\" style=\"width:100%;max-width:600px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Solda ekmek tabağı ve çatallar, ortada servis tabağı, üstte tatlı takımı ve bardaklar, sağda bıçaklar ve kaşık\">\n                    <rect x=\"10\" y=\"10\" width=\"580\" height=\"165\" rx=\"12\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n                    <circle cx=\"72\" cy=\"52\" r=\"28\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"72\" y=\"56\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Ekmek<\/text>\n                    <rect x=\"125\" y=\"75\" width=\"12\" height=\"75\" rx=\"4\" fill=\"#64748b\"/><rect x=\"145\" y=\"70\" width=\"12\" height=\"80\" rx=\"4\" fill=\"#475569\"/><text x=\"141\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Çatallar (Sol)<\/text>\n                    <circle cx=\"290\" cy=\"108\" r=\"52\" fill=\"#e0f2fe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"262\" y=\"88\" width=\"56\" height=\"40\" rx=\"5\" fill=\"#ffffff\" stroke=\"#1d4ed8\"/><text x=\"290\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Peçete<\/text>\n                    <rect x=\"245\" y=\"26\" width=\"90\" height=\"12\" rx=\"4\" fill=\"#0f766e\"/><text x=\"290\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Tatlı Takımı<\/text>\n                    <rect x=\"372\" y=\"70\" width=\"12\" height=\"80\" rx=\"4\" fill=\"#475569\"/><rect x=\"392\" y=\"75\" width=\"12\" height=\"75\" rx=\"4\" fill=\"#64748b\"/><rect x=\"414\" y=\"78\" width=\"14\" height=\"72\" rx=\"7\" fill=\"#334155\"/><text x=\"400\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Bıçak &amp; Kaşık (Sağ)<\/text>\n                    <circle cx=\"475\" cy=\"50\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"475\" y=\"54\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"#0f172a\">Su<\/text>\n                    <circle cx=\"525\" cy=\"55\" r=\"14\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"525\" y=\"59\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"#0f172a\">İçecek<\/text>\n                    <text x=\"500\" y=\"24\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Bardaklar (Sağ Üst)<\/text>\n                  <\/svg>\n                <\/div>\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🧻 Peçete Kuralları<\/h3><ul><li>Diz üzerine katlı serilir (tabak altına değil).<\/li><li>Üst düzey açmadan açılmaz, toplamadan toplanmaz.<\/li><li>Kısa ayrılıkta <strong>sandalyeye<\/strong>; bitince katlanmadan <strong>tabağın sağına<\/strong> bırakılır (tabak içine atılmaz, buruşturulmaz).<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🍽️ Yeme-İçme Kuralları<\/h3><ul><li>Et yemeklerinde <strong>tek kesim, tek lokma<\/strong> uygulanır.<\/li><li>Çorba tabağı yatırılmaz, çorbaya ekmek doğranmaz.<\/li><li>Çok delikli <strong>tuz<\/strong>, tek delikli <strong>karabiber<\/strong>dir; elden ele verilmez, uzanabileceği yere konur.<\/li><li>Limon sağ elle sıkılırken sol el siper yapılır.<\/li><\/ul><\/div>\n                <\/div>\n                "}], "do": ["Davet sahibinden ve onur konuğundan sonra yemeğe başla, ayrılışta onur konuğunu bekle.", "Peçeteyi dizine ser; yemek bitince tabağın sağına buruşturmadan bırak.", "Yemek bittiğinde çatal (ağzı yukarı) ve bıçağı (keskin yanı içe) tabakta paralel koy.", "Özel yemek davetlerinden sonra yazılı teşekkür gönder veya ertesi gün telefonla teşekkür et."], "dont": ["Kabul ettiğin bir davetten keyfi olarak veya daha cazip bir davet için vazgeçme.", "Masaya cep telefonu koyma, yere düşen bir şeyi almaya çalışma, garsona yardım etme.", "Yemeği tatmadan tuz atma, çatal-bıçağı peçeteyle silme, ağızda lokma varken konuşma.", "Protokol sofrasında kürdan isteme veya tabak içine peçete atma."], "quiz": [{"q": "1. Aşağıdakilerden hangisi resmî davetlerde kullanılan davetiye kartları ile ilgili yanlış bilgi içermektedir?", "opts": ["A) Resmî davetlerde basılı davetiye kartı kullanılır.", "B) Davetiye kartında katılacak olan konukların kıyafetinin nasıl olması gerektiği belirtilmez.", "C) Davetiye kartında davetin içeriği belirtilir.", "D) Davete katılacak olanların ne zamana kadar cevap vermesi gerektiği belirtilir."], "ans": 1, "exp": "Resmî davetiyelerde giyilecek kıyafet (koyu takım, smokin vb.) özellikle belirtilir."}, {"q": "2. Aşağıdakilerden hangisi resmî davet kuralları arasında yer alır?", "opts": ["A) Davet edilecek önemli kişiye davetiye bizzat takdim edilmez.", "B) Davet günü belirlenirken önemli günlerle ve başka davetlerle çakışmamasına dikkat edilmelidir.", "C) Onur konuğuna önceden tarih ve yer bilgisi verilmemelidir.", "D) İki defa mazeretsiz katılmayan kişi üçüncü defa davet edilmelidir."], "ans": 1, "exp": "Davet gününün önemli günlerle ve başka davetlerle çakışmamasına özen gösterilir."}, {"q": "3. Aşağıdakilerden hangisi davet protokol kurallarından biri değildir?", "opts": ["A) Davetiye kartlarında içerik, tarih, saat ve yer belirtilir.", "B) Kıyafet belirtilmediği takdirde koyu renkler tercih edilir.", "C) Davetlere katılınamayan durumlarda bir tanıdık gönderilmelidir.", "D) Davetiyeler en az 15 gün önce gönderilmelidir."], "ans": 2, "exp": "Davet kişiye özeldir; katılınamıyorsa mazeret bildirilir, yerine başka bir tanıdık gönderilmez."}, {"q": "4. Yemek davetleri için verilen bilgilerden hangisi yanlıştır?", "opts": ["A) Büfeli davette sadece onur konukları için yer ayırmak yeterlidir.", "B) Kokteyl partilerin resmiyeti resepsiyonlara göre daha azdır.", "C) Resepsiyonlarda ev sahipleri ve onur konukları kabul hattında karşılar.", "D) Resmi yemeklerde koyu renk kıyafet tercih edilmelidir.", "E) Resmi yemekler öğle saatlerinde düzenlenmelidir."], "ans": 4, "exp": "Resmi yemek davetleri ilke olarak akşam yemeği olarak düzenlenir."}, {"q": "5. Yalnız erkeklerin davetli olduğu 12 kişilik bir yemek masasında ev sahibi onur konuğunun neresinde oturur?", "opts": ["A) Onur konuğunun sağ yanında", "B) Onur konuğunun sol yanında", "C) Dikdörtgen masanın kısa kenar tarafında", "D) Dikdörtgen masanın uzun kenarlarının tam orta yerindeki sandalyelere karşılıklı olarak", "E) Rastgele bir yere"], "ans": 3, "exp": "12 kişilik uzun masada ev sahibi ve onur konuğu uzun kenarların tam ortasında karşılıklı oturur."}]}, {"id": 3, "short": "3. Hafta", "title": "Hitap, Selamlama, Tanıştırma, Tokalaşma ve Konuşma", "subtitle": "Resmi/sosyal hitaplar, selamlaşma ve tanıştırma yönü, tokalaşma adabı ve konuşmada nezaket", "sections": [{"num": "1", "title": "Hitap ve Selamlama Kuralları", "easy": ["<strong>Sayın<\/strong> sözcüğünden sonra “Bey” veya “Hanım” gelmez (<em>Sayın Ali Toker Bey<\/em> yanlıştır; doğrusu <strong>Sayın Ali Toker<\/strong> veya <strong>Ali Bey<\/strong>).", "Üstlere resmi ortamda <strong>Sayın Vali<\/strong>, birebir ilişkide <strong>Sayın Valim<\/strong> denir; selam verirken <strong>“Saygılar”<\/strong> kullanılır (üste “merhaba” denmez!).", "Kural: <strong>Ast üstü, kıdemsiz kıdemliyi, erkek hanımı, gelen var olanı, yürüyen oturanı<\/strong> selamlar."], "html": "\n                <div class=\"table-wrap\"><table><thead><tr><th>Hitap Türü<\/th><th>Örnekler<\/th><\/tr><\/thead><tbody>\n                  <tr><td><strong>Resmi Hitap<\/strong><\/td><td>Cumhurbaşkanlığı Yüce Katına, Maliye Bakanlığına, RTEÜ Rektörlüğüne<\/td><\/tr>\n                  <tr><td><strong>Yarı Resmi Hitap<\/strong><\/td><td>Sayın Bakan, Sayın Vali, Sayın Genel Müdür, Sayın Ziya Selçuk<\/td><\/tr>\n                  <tr><td><strong>Sosyal Hitap<\/strong><\/td><td>Pek Muhterem / Muhterem Beyefendi, Sayın Hanımefendi<\/td><\/tr>\n                  <tr><td><strong>Astlara Hitap<\/strong><\/td><td>Resmi: <em>Sayın Kılıç<\/em> • Sosyal/Özel: <em>Ayşe Hanım<\/em><\/td><\/tr>\n                <\/tbody><\/table><\/div>\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>👋 Kim Kimi Selamlar?<\/h3><ul><li>Ast → Üstü • Kıdemsiz → Kıdemliyi<\/li><li>Erkek → Hanımı • Yaşça küçük → Büyüğü<\/li><li>Gelen → Var olanı • Ayrılan → Kalanı<\/li><li>Yürüyen → Oturanı • Araçtaki → Yürüyeni<\/li><li>Merdivenden inen → Çıkanı • Kapıdan çıkan → Bekleyeni<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🫡 Ayakta ve Cephe Alınarak Selamlananlar<\/h3><ul><li>Cumhurbaşkanı ve konuk devlet başkanları<\/li><li>İstiklal Marşı çalınırken ve bayrak göndere çekilirken<\/li><li>Cenaze geçerken<\/li><\/ul><p><em>Not:<\/em> Verilen selam veriliş biçimiyle alınır (“Günaydın”a “Günaydın”).<\/p><\/div>\n                <\/div>\n                "}, {"num": "2", "title": "Tanıtma, Tanıştırma ve Tokalaşma (El Sıkma)", "easy": ["Resmi ortamda önce <strong>unvan<\/strong>, sonra ad-soyad söylenir; sosyal ortamda önce <strong>ad-soyad<\/strong> söylenir.", "Tanıştırma yönü: <strong>Yeni gelen → Var olana, Erkek → Hanıma, Ast → Üste, Küçük → Büyüğe, Tek kişi → Gruba.<\/strong>", "Resmi ortamda el uzatma hakkı <strong>üste / makam sahibine<\/strong>; sosyal ortamda <strong>hanıma ve yaşlıya<\/strong> aittir.", "Protokolde el ve yanak <strong>öpme yoktur<\/strong>."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🤝 Tanıtma ve Vasıtalı Tanışma<\/h3><ul><li>Tanıştırma daima <strong>ayakta<\/strong> ve ilk karşılaşmada yapılır.<\/li><li>Üst makama takdimde: <em>Emniyet Müdürü Sayın Altuğ VERDİ<\/em>.<\/li><li>Kamusal yaşamda çifte tanıştırmada önce <strong>makam sahibine<\/strong>, sonra eşine tanıştırılır.<\/li><li>Mektup, kartvizit veya telefonla tanıştırmaya <strong>vasıtalı tanışma<\/strong> denir.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🤲 Tokalaşma Kuralları<\/h3><ul><li>Göz teması kurulur; el ne “ölü balık” gibi gevşek bırakılır ne de pazarlık gibi sallanır.<\/li><li>Uzatılan el havada bırakılmaz; kutlamada en büyükten başlanır.<\/li><li>Sosyal ortamda erkekler ayağa kalkar, hanımlar kalkmaz; <strong>resmi ortamda üstlerle tokalaşırken hanımlar da ayağa kalkar.<\/strong><\/li><\/ul><\/div>\n                <\/div>\n                "}, {"num": "3", "title": "Konuşma ve Dinlemede Saygı ve Nezaket", "easy": ["Üstlere, hanımlara, büyüklere ve yeni tanışılanlara daima <strong>“Siz”<\/strong>; kurum adına konuşurken <strong>“Biz”<\/strong> (müdürlüğümüz, okulumuz) denir.", "Üstün sözü kesilmez; amir teşekkür ettiğinde <em>“Rica ederim”<\/em> yerine <strong>“Estağfurullah, görevimdi”<\/strong> denir.", "Amire <em>“hı, hı”<\/em> yerine <strong>“Evet efendim”<\/strong>; katılmadığınızda <em>“Yanlış”<\/em> yerine <strong>“Aynı kanaatte değilim”<\/strong> denir."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🗣️ Doğru İfadeler<\/h3><ul><li>Emir verirken: <em>“Yapar mısınız?”<\/em>, <em>“Yapalım”<\/em>, <em>“Lütfen”<\/em>.<\/li><li>Üstle söze başlarken: <em>“Bir arzım var / Bir şey arz edebilir miyim?”<\/em><\/li><li>Başkasının yanında itiraz gerekirse: <em>“Bu konuda size bilgi arz ederim.”<\/em><\/li><li>İsim bilinmiyorsa: <strong>Hanımefendi / Beyefendi<\/strong> (asla abla, abi, teyze, hemşerim denmez).<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🚫 Kaçınılacak Konular<\/h3><ul><li>İnsanların aleyhinde konuşmak, aile/iş sorunlarından şikâyet etmek.<\/li><li>Para, kazanç, mal-mülk ile övünmek; hanımların yaşını/kilosunu, erkeklerin kazancını sormak.<\/li><li>Ortak ilgi alanı olmadıkça siyaset, din, hastalık, kaza gibi konulara girmek.<\/li><li>Hiç kimseye <em>“Anladın mı / Anlatabildim mi?”<\/em> diye sormak.<\/li><\/ul><\/div>\n                <\/div>\n                "}], "do": ["Resmi ortamda önce unvanı sonra adı söyle; kurum adına daima “biz” dili kullan.", "Üstleri “Saygılar” diyerek selamla; amir teşekkür ettiğinde “Estağfurullah, görevimdi” de.", "Konuşanın cümlesini bitirmesini bekle; üst söze girerse hemen dinleme konumuna geç.", "Mevzuat dışı bir talimatı “hayır” yerine bilimsel ve hukuksal gerekçeleriyle arz et."], "dont": ["“Sayın” sözcüğüyle birlikte “Bey/Hanım” kullanma ve üste “Merhaba” deme.", "Protokolde el/yanak öpme; üst elini uzatmadan el uzatma.", "Resmi ortamlarda yaşça büyük kişilere “abi, abla, amca, teyze” diye hitap etme.", "Amir konuşurken “hı hı” diye ses çıkarma veya başkasının yanında amirine itiraz etme."], "quiz": [{"q": "1. Aşağıdakilerden hangisi konuşma protokolü kuralları arasında yer almaz?", "opts": ["A) Konuşma sırası asttan üste doğrudur.", "B) Önce ev sahibi en son onur konuğu konuşur.", "C) Resmî ortamlarda yöneticilere resmî unvan veya rütbeleriyle hitap edilir.", "D) Uluslararası toplantı ve törenlerde ülke adı söylenir.", "E) Resmî ortamlarda yaşça olgun kişilere ağabey, amca, hala vb. şekilde hitap edilir."], "ans": 4, "exp": "Resmî ortamlarda asla ağabey, amca, hala gibi ifadeler kullanılmaz; unvan veya hanımefendi/beyefendi denir."}, {"q": "2. _______ bir kimseyi bir başkasına mektupla, kartvizitle veya telefonla tanıştırmak ve tavsiye etmektir.", "opts": ["A) Tanışma", "B) Tavsiyeli tanışma", "C) Vasıtalı tanışma", "D) Sosyal tanışma", "E) Anlaşmalı tanışma"], "ans": 2, "exp": "Mektup, kartvizit veya telefon aracılığıyla yapılan tanıştırmaya vasıtalı tanışma denir."}, {"q": "3. Resmi ortamda tokalaşmak için el uzatma hakkı kime aittir?", "opts": ["A) Kadına", "B) Erkeğe", "C) Üst olana", "D) Yaşı büyük olana", "E) Sonra gelene"], "ans": 2, "exp": "Kamusal/resmi ortamda el uzatma hakkı unvan, rütbe ve kıdem olarak üst olana aittir."}, {"q": "4. “Siz” hitabını aşağıdakilerden hangisi için kullanmak zorunluluğu yoktur?", "opts": ["A) Yabancılar", "B) Yaşça büyük insanlar", "C) Mevkice büyük insanlar", "D) Akrabalar", "E) Samimi olmadığımız çalışma arkadaşları"], "ans": 3, "exp": "Samimi yakın akrabalar dışında üstlere, büyüklere, yabancılara ve mesafeli iş arkadaşlarına “siz” denir."}, {"q": "5. Aşağıdaki tanıştırma ilişkilerinden hangisi yanlıştır?", "opts": ["A) Tek kişi topluluğa tanıştırılır.", "B) Yaşlı kadın, genç kadına tanıştırılır.", "C) Genç erkek, yaşlı erkeğe tanıştırılır.", "D) Alt makamdakiler, üsttekilere tanıştırılır.", "E) Yeni gelen kişi, öncekilere tanıştırılır."], "ans": 1, "exp": "Küçükler büyüklere tanıştırılır; yani genç kadın yaşlı kadına tanıştırılır, tersi yanlıştır."}]}, {"id": 4, "short": "4. Hafta", "title": "Hediye, Çiçek ve Telefon Protokolü", "subtitle": "Çiçek sunum kuralları ve anlamları, hediyeleşme adabı, resmi telefon görüşmeleri ve sekreterlerin rolü", "sections": [{"num": "1", "title": "Çiçek Protokolü ve Çiçeklerin Anlamları", "easy": ["<strong>Sepet ve çelenk<\/strong> sadece gönderilir; <strong>buket<\/strong> elde de verilebilir ve buketteki çiçek sayısı daima <strong>tek sayı (3, 5, 7, 9)<\/strong> olmalıdır.", "Aracı ile gönderilen çiçekler davetten önce (sabah/öğleden sonra) gönderilir ve üzerine <strong>kart iliştirilir<\/strong>.", "Yaş günü, doğum, hasta ziyareti ve samimi yemeklere çiçek <strong>bizzat götürülür<\/strong>; ilke olarak erkeklere çiçek sunulmaz."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>💐 Çiçek Türleri<\/h3><ul><li><strong>Çelenk:<\/strong> Anıtlara konur, cenazeye (siyah kurdeleli) gönderilir.<\/li><li><strong>Sepet:<\/strong> Düğün, nişan, açılış ve sanat etkinliklerine gönderilir.<\/li><li><strong>Buket:<\/strong> Ev sahibesine, hastaya (yer tutmaması için küçük buket), yolcu karşılamaya sunulur.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🌸 Çiçeklerin Anlamları<\/h3><p><strong>Gül:<\/strong> Aşk • <strong>Karanfil &amp; Sümbül:<\/strong> Bağlılık • <strong>Orkide:<\/strong> Üstünlük • <strong>Lale:<\/strong> Gurur • <strong>Leylak:<\/strong> Mutluluk • <strong>Nergis:<\/strong> Hâkimiyet • <strong>Krizantem:<\/strong> Bolluk • <strong>Menekşe:<\/strong> Tevazu • <strong>Çiğdem:<\/strong> Neşe.<\/p><\/div>\n                <\/div>\n                "}, {"num": "2", "title": "Hediyeleşme Protokolü", "easy": ["En makbul hediye, alıcının <strong>yaşına, statüsüne ve zevkine uygun<\/strong>, çıkar beklentisi olmadan verilendir.", "Fiyat etiketi mutlaka <strong>sökülür<\/strong>, fiyatından asla söz edilmez; <strong>kullanılmış eşya yeni bile olsa hediye edilmez<\/strong>.", "Elden alınan hediye <strong>hemen açılır<\/strong> ve beğenildiği belirtilerek teşekkür edilir; aracıyla gelenlere <strong>1 ay içinde<\/strong> teşekkür edilir."], "html": "\n                <p>Hediyeleşme hatırlama, teşekkür ve kutlama duygularının zarif ifadesidir. Karşıdaki kişiyi mahcup edecek kadar abartılı veya özensiz seçimler yapılmaz; kurum adına verilen hediyelerin kişisel/özel nitelik taşımamasına dikkat edilir.<\/p>\n                "}, {"num": "3", "title": "Telefon Konuşması ve Sekreterlerin Rolü", "easy": ["Telefonu <strong>kim aradıysa o kapatır<\/strong>; üstle konuşurken <strong>üst kapatmadan kapatılmaz<\/strong>.", "Üstler sekreter aracılığıyla aranmaz; evlere <strong>09.00'dan önce ve 22.00'den sonra<\/strong> telefon edilmez.", "Gizlilik dereceli konular telefonda konuşulmaz; ağızda bir şey varken konuşmak en büyük saygısızlıktır."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Makamlar Arası Telefon Bağlama Akışı\">\n                  <div class=\"diagram-header\">\n                    <h3>📞 Görsel Akış: Makamlar Arası Telefon Görüşmesinde Sekreterlerin Rolü<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Makamlar arası telefon bağlantısında üç kural vardır: Bir, eşit statüdeki yöneticilerde sekreterler aynı anda hattan çıkar. İki, arayan ast aranan üst ise önce astın sekreteri astı bağlar, üstün sekreteri astın hatta olduğunu görünce üstü bağlar. Üç, arayan üst aranan ast ise önce astın hatta olduğundan emin olunur, sonra üst yönetici görüştürülür.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <div class=\"table-wrap\"><table><thead><tr><th>Durum<\/th><th>Sekreterlerin Uygulaması<\/th><\/tr><\/thead><tbody>\n                    <tr><td><strong>Eşit Statüde İki Yönetici<\/strong><\/td><td>İki sekreter <strong>aynı anda<\/strong> hattan çıkarak görüşmeyi sağlar.<\/td><\/tr>\n                    <tr><td><strong>Ast → Üstü Arıyorsa<\/strong><\/td><td>Astın sekreteri astı bağlar; üstün sekreteri <strong>astın hatta olduğunu görünce<\/strong> üstü bağlar.<\/td><\/tr>\n                    <tr><td><strong>Üst → Astı Arıyorsa<\/strong><\/td><td>Üstün sekreteri astın sekreterinden yöneticisini ister; <strong>ast hatta olunca<\/strong> üstünü bağlar.<\/td><\/tr>\n                  <\/tbody><\/table><\/div>\n                <\/div>\n                <p><strong>Cep Telefonu Kuralları:<\/strong> Arandığında önce <em>“Müsait misiniz?”<\/em> denir. Toplantı, konferans, tören ve ibadethanelerde sessize alınır; uçak, kardiyoloji bölümü ve benzin istasyonlarında tamamen kapatılır. Yönetici telefonla konuşurken odasına girilmez; siz konuşurken üstünüz girerse karşı tarafa <em>“Bir dakika”<\/em> deyip ayağa kalkılır.<\/p>\n                "}], "do": ["Bukette çiçek adedini tek sayı (3, 5, 7, 9) seç ve gönderilen çiçeğe mutlaka kart iliştir.", "Hediyenin fiyat etiketini sök; elden verilen hediyeyi hemen açıp teşekkür et.", "Telefonu “Günaydın / İyi günler” diyerek aç, kendini tanıt ve üstün kapatmasını bekle.", "Cep telefonundan ararken önce “Müsait misiniz?” diye sor ve kısa konuş."], "dont": ["Kullanılmış bir eşyayı yeni bile olsa hediye etme ve hediyenin fiyatından söz etme.", "Üstünü sekreter aracılığıyla arama; iki telefon görüşmesini aynı anda yürütme.", "Ağızda yiyecek varken veya gizlilik dereceli konularda telefonla konuşma.", "Zorunluluk olmadıkça 09.00’dan önce ve 22.00’den sonra ev telefonu/özel arama yapma."], "quiz": [{"q": "1. Çiçek seçiminde dikkat edilecek hususlardan hangisi yanlış yazılmıştır?", "opts": ["A) Çiçekler genellikle sabah veya öğleden sonra gönderilmelidir.", "B) Gönderilecek buket veya sepete kart ya da mektup iliştirilir.", "C) Kalabalık davetlere gönderilecek çiçeklere isim yazılmamalıdır.", "D) Çiçeğin tekli sayılardan oluşmasına özen gösterilmelidir."], "ans": 2, "exp": "Kalabalık davetlere aracıyla gönderilen çiçeklere teşekkür edilebilmesi için gönderenin kartı/ismi mutlaka iliştirilir."}, {"q": "2. Telefonda konuşmayla ilgili verilen ifadelerden hangisi yanlıştır?", "opts": ["A) Telefonda acele etmeden konuşulmalıdır.", "B) Gerekli olmadıkça 09.00–21.00 haricinde telefon edilmemelidir.", "C) Telefon iyi dileklerle kapatılmalıdır.", "D) Ağzınızda herhangi bir şey varken telefonda konuşulmaz.", "E) İki telefon görüşmesini aynı anda yapmanın sakıncası yoktur."], "ans": 4, "exp": "Aynı anda iki telefon görüşmesi yapmak telefon protokolüne ve nezakete aykırıdır."}, {"q": "3. Aşağıdakilerden hangisi en makbul hediye verme biçimidir?", "opts": ["A) Hediyenin alınan kimseye uygun, sevebileceği hediye olması", "B) Pahalı olması", "C) Ucuz olması", "D) Hediyenin bir vasıta ile gönderilmesi"], "ans": 0, "exp": "En makbul hediye, verilecek kişinin zevkine, yaşına ve statüsüne uygun olan hediyedir."}, {"q": "4. Aşağıdakilerden hangisi hediyeleşmede görgü kurallarına uygun değildir?", "opts": ["A) Hediye zarif bir ambalaj içerisinde verilir.", "B) Fiyat etiketi bırakılmaz.", "C) Kullanılmış eşya yeni ise hediye verilebilir.", "D) Verilen hediyeyi hemen açmak lazımdır."], "ans": 2, "exp": "Kullanılmış bir eşya yeni dahi olsa kesinlikle hediye edilmez."}]}, {"id": 5, "short": "5. Hafta", "title": "Protokol Türleri ve Sıradüzenleri", "subtitle": "Devlet, Diplomatik, Mülki, Askeri, Adli, Akademik, Kurumsal, Dini ve Sosyal Protokol listeleri", "sections": [{"num": "1", "title": "9 Protokol Türü Genel Bakış", "easy": ["Protokol 9 ana türe ayrılır: <strong>Devlet, Diplomatik, Mülki, Askeri, Adli, Akademik, Kurumsal, Dini ve Sosyal<\/strong>.", "Başkent Akademik Protokolde 1. sıra <strong>YÖK Başkanı<\/strong>; Üniversite Yönetimi Protokolünde 1. sıra <strong>Rektör<\/strong>dür.", "İllerde (Mülki Protokol) en üst sırada <strong>Vali<\/strong> (ilçede <strong>Kaymakam<\/strong>) bulunur."], "html": "\n                <div class=\"grid-3\">\n                  <div class=\"info-card\"><h3>🇹🇷 1. Devlet Protokolü<\/h3><p>Devlet törenleri ve devlet başkanlarıyla ilgili ulusal/uluslararası kurallar (En başta Cumhurbaşkanı).<\/p><\/div>\n                  <div class=\"info-card\"><h3>🌐 2. Diplomatik Protokol<\/h3><p>Büyükelçilikler, başkonsolosluklar ve BM, NATO, AB gibi kuruluşlarda uygulanır (1. Büyükelçi).<\/p><\/div>\n                  <div class=\"info-card\"><h3>🏛️ 3. Mülki Protokol<\/h3><p>Taşrada il ve ilçelerde (Valilik ve Kaymakamlık) uygulanan kurallar.<\/p><\/div>\n                  <div class=\"info-card\"><h3>⭐ 4. Askeri Protokol<\/h3><p>Askeri törenler ve rütbe sırası (1. Genelkurmay Başkanı, 2. KKK, 3. DKK, 4. HKK).<\/p><\/div>\n                  <div class=\"info-card\"><h3>⚖️ 5. Adli Protokol<\/h3><p>Yargı organları, duruşmalar, yargı kıyafetleri ve adli yazışmalar (1. AYM Başkanı).<\/p><\/div>\n                  <div class=\"info-card\"><h3>🎓 6. Akademik Protokol<\/h3><p>Üniversite törenleri, bilimsel toplantılar ve akademik giyim kuralları.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🏢 7. Kurumsal Protokol<\/h3><p>Bakanlık ve kamu kurumlarındaki yönetsel ve biçimsel kurallar.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🕌 8. Dini Protokol<\/h3><p>Din kuralları ile örf ve adetlere dayanan cenaze, mevlit, nikâh vb. merasimler.<\/p><\/div>\n                  <div class=\"info-card\"><h3>🤝 9. Sosyal Protokol<\/h3><p>Toplumsal yaşamda onur konuğundan ev sahibinin çocuklarına kadar öncelik sırası.<\/p><\/div>\n                <\/div>\n                "}, {"num": "2", "title": "Başlıca Sıradüzen Listeleri (Açılır-Kapanır Özetler)", "easy": ["<strong>Başkent Protokolü ilk 5:<\/strong> Cumhurbaşkanı → 1. TBMM Başkanı → 2. Genelkurmay Başkanı → 3. Ana Muhalefet Partisi Başkanı → 4. Eski Cumhurbaşkanları → 5. Anayasa Mahkemesi Başkanı.", "<strong>Üniversite Yönetimi ilk 5:<\/strong> 1. Rektör → 2. Rektör Yardımcıları → 3. Genel Sekreter → 4. Dekanlar → 5. Enstitü/YO Müdürleri.", "<strong>Sosyal Protokol 1. sıra:<\/strong> Onur konuğu (yabancı, resmi makam sahibi veya seçkin şahsiyet)."], "html": "\n                <details class=\"meta-details\" style=\"margin-bottom:0.75rem;\"><summary>🇹🇷 Başkent Devlet Protokolü (İlk 15 &amp; Önemli Basamaklar)<\/summary>\n                  <p><strong>* Cumhurbaşkanı<\/strong> • 1. TBMM Başkanı • 2. TSK Genelkurmay Başkanı • 3. Ana Muhalefet Partisi Başkanı • 4. Eski Cumhurbaşkanları • 5. Anayasa Mahkemesi Başkanı • 6. Yargıtay 1. Başkanı • 7. Danıştay Başkanı • 8. Bakanlar Kurulu Üyeleri • 9. Kuvvet Komutanları • 10. Orgeneraller/Oramiraller • 11. YÖK Başkanı • 12. TBMM Başkanvekilleri ... 20. Sayıştay Başkanı • 38. Ankara Valisi • 40. Ankara Üniversite Rektörleri • 42. Ankara Büyükşehir Bld. Başkanı • 52. Diyanet İşleri Başkanı.<\/p>\n                <\/details>\n                <details class=\"meta-details\" style=\"margin-bottom:0.75rem;\"><summary>🏛️ Başkent Dışındaki İllerde (Mülki) Protokol Sırası<\/summary>\n                  <p><strong>En üstte:<\/strong> Mahallin En Büyük Mülki İdare Amiri (Vali / Kaymakam) • 1. TBMM üyeleri • 2. Mahallin en büyük komutanı • 3. Büyükşehir/İl Belediye Başkanı, Bakan Yardımcısı • 4. Cumhuriyet Başsavcısı, Adli/İdari Yargı Başkanları, Üniversite Rektörleri, Baro Başkanı • 5. Vali yardımcıları, kaymakamlar, il kolluk amirleri, ilçe belediye başkanları • 6. Rektör yardımcıları, dekanlar, enstitü/YO müdürleri.<\/p>\n                <\/details>\n                <details class=\"meta-details\" style=\"margin-bottom:0.75rem;\"><summary>🎓 Başkent Akademik vs. Üniversite Yönetimi Protokolü<\/summary>\n                  <p><strong>Başkent Akademik:<\/strong> 1. YÖK Başkanı → 2. ÜAK Başkanı → 3. YÖK Başkanvekili → 4. YÖK Üyeleri → 5. Ankara Rektörleri (kuruluş tarihine göre) → 6. Rektör Yardımcıları → 7. YÖK Genel Sekreteri.<\/p>\n                  <p><strong>Üniversite Yönetimi:<\/strong> 1. Rektör → 2. Rektör Yardımcıları (kıdeme göre) → 3. Genel Sekreter → 4. Dekanlar (fakülte kuruluş tarihine göre) → 5. Enstitü ve YO Müdürleri → 6. Başhekim → 7. Genel Sekreter Yrd. → 8. Hukuk Müşaviri → 9. Daire Başkanları.<\/p>\n                <\/details>\n                <details class=\"meta-details\"><summary>⚖️ Yüksek Yargı, 🌐 Büyükelçilik ve 🤝 Sosyal Protokol Sırası<\/summary>\n                  <p><strong>Yüksek Yargı:<\/strong> 1. AYM Başkanı → 2. Yargıtay I. Başkanı → 3. Danıştay Başkanı → 4. Sayıştay Başkanı → 5. Yargıtay C. Başsavcısı.<\/p>\n                  <p><strong>Büyükelçilik:<\/strong> 1. Büyükelçi → 2. Elçi Müsteşar → 3. Askeri Ataşeler → 4. Diğer Müsteşar/Müşavirler → 5. Ataşe Yrd. → 6. Başkâtip/Kâtipler.<\/p>\n                  <p><strong>Sosyal Protokol:<\/strong> 1. Onur konuğu → 2. Yabancı konuğun beraberindeki kişi → 3. Eski resmi makam sahibi → 4. İlk kez davet edilen → 5. Daha önce davet edilen → 6. Arkadaş/akrabalar → 7. Ev sahibinin çocukları.<\/p>\n                <\/details>\n                "}], "do": ["Hangi ortamda (devlet, il, üniversite, sosyal) bulunuyorsan o alanın protokol listesini esas al.", "Üniversitede fakülte ve yüksekokulları sıralarken <strong>kuruluş tarihini<\/strong>, eşit yöneticilerde <strong>kıdemi<\/strong> dikkate al.", "Adli, askeri ve akademik törenlerin kendilerine özgü mevzuat ve geleneklerine uy."], "dont": ["Başkent Akademik Protokolü (1. YÖK Başkanı) ile Üniversite Yönetimi Protokolünü (1. Rektör) birbirine karıştırma.", "İllerdeki törenlerde Valiyi (ilçede Kaymakamı) protokol sırasının dışına bırakma.", "Sosyal davetlerde onur konuğunun önceliğini ihmal etme."], "quiz": [{"q": "1. Yargı organlarında ve adli kuruluşlarda yapılan tören, toplantı ve duruşmalarda uygulanan kurallar bütününe ne denir?", "opts": ["A) Kararname", "B) Milli Protokol", "C) Kurum protokolü", "D) Adli Protokol", "E) Siyasi protokol"], "ans": 3, "exp": "Yargı organları, duruşmalar ve adli yazışmalardaki kurallar bütünü Adli Protokoldür."}, {"q": "2. Üniversite Yönetimi Protokol Sıradüzeninde en üst sırada hangisi yer almaktadır?", "opts": ["A) YÖK Başkanı", "B) Rektör", "C) YÖK Genel Sekreteri", "D) Üniversitelerarası Kurul Başkanı", "E) Millî Eğitim Bakanı"], "ans": 1, "exp": "Üniversite Yönetimi Protokol Sıradüzeninde 1. sırada Rektör bulunur."}, {"q": "3. Başkent Akademik Protokol Sıradüzeninde en üst sırada aşağıdakilerden hangisi yer almaktadır?", "opts": ["A) YÖK Başkanı", "B) Rektör", "C) YÖK Genel Sekreteri", "D) Üniversitelerarası Kurul Başkanı", "E) Millî Eğitim Bakanı"], "ans": 0, "exp": "Başkent Akademik Protokol Sıradüzeninde en üst sırada Yükseköğretim Kurulu (YÖK) Başkanı yer alır."}]}, {"id": 6, "short": "6. Hafta", "title": "Kurum Protokolü, Makam Odası, Ziyaret ve Görüşme", "subtitle": "Makam odası yerleşimi, kapı ve bayrak düzeni, üst-ast görüşme ve ziyaret adabı", "sections": [{"num": "1", "title": "Makam Odası Düzeni ve Kapı Protokolü", "easy": ["<strong>Türk bayrağı bulunan oda, makamdır.<\/strong> Makam odası ilke olarak binanın <strong>2. katında<\/strong> olur.", "Makam masasının <strong>sağ gerisinde Türk Bayrağı<\/strong>, <strong>sol gerisinde kurum bayrağı<\/strong> yer alır.", "İki kapı bulunur: <strong>Onur Kapısı<\/strong> (üst/eş konuklar) ve <strong>Sekreterlik Kapısı<\/strong> (personel ve ziyaretçiler)."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Makam Odası Yerleşim Planı\">\n                  <div class=\"diagram-header\">\n                    <h3>🏛️ Görsel Şema: Makam Odası Protokol Yerleşimi<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Makam odasında yönetici masası sırtı duvara dönük, kapıyı görecek şekilde yerleştirilir; pencere veya kapı önünde olmaz. Masanın sağ gerisinde Türk Bayrağı, sol gerisinde kurum bayrağı bulunur. Üst ve eş düzey konuklar konuk köşesinde ağırlanır; ast ve vatandaşlar masa önündeki koltuklara buyur edilir. Onur kapısından üst konuklar, sekreterlik kapısından personel girer.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 600 220\" style=\"width:100%;max-width:600px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Makam odası planı: üstte duvar dibinde makam masası, sağ geride Türk bayrağı, sol geride kurum bayrağı, solda konuk köşesi, altta onur kapısı ve sekreterlik kapısı\">\n                    <rect x=\"15\" y=\"15\" width=\"570\" height=\"190\" rx=\"12\" fill=\"#ffffff\" stroke=\"#475569\" stroke-width=\"2\"/>\n                    <text x=\"300\" y=\"34\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#475569\">ARKA DUVAR (Yöneticinin sırtı duvara dönük)<\/text>\n                    <circle cx=\"215\" cy=\"58\" r=\"14\" fill=\"#dc2626\"/><text x=\"215\" y=\"62\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">🇹🇷<\/text>\n                    <text x=\"148\" y=\"62\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">Türk Bayrağı (Sağ)<\/text>\n                    <circle cx=\"385\" cy=\"58\" r=\"14\" fill=\"#1d4ed8\"/><text x=\"385\" y=\"62\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">🏢<\/text>\n                    <text x=\"458\" y=\"62\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">Kurum Bayrağı (Sol)<\/text>\n                    <rect x=\"235\" y=\"66\" width=\"130\" height=\"44\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n                    <text x=\"300\" y=\"92\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">MAKAM MASASI<\/text>\n                    <rect x=\"250\" y=\"118\" width=\"44\" height=\"22\" rx=\"5\" fill=\"#f1f5f9\" stroke=\"#64748b\"/><text x=\"272\" y=\"133\" text-anchor=\"middle\" font-size=\"9\" fill=\"#0f172a\">Ziyaretçi<\/text>\n                    <rect x=\"306\" y=\"118\" width=\"44\" height=\"22\" rx=\"5\" fill=\"#f1f5f9\" stroke=\"#64748b\"/><text x=\"328\" y=\"133\" text-anchor=\"middle\" font-size=\"9\" fill=\"#0f172a\">Ast<\/text>\n                    <rect x=\"35\" y=\"105\" width=\"155\" height=\"65\" rx=\"8\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n                    <text x=\"112\" y=\"134\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">KONUK KÖŞESİ<\/text>\n                    <text x=\"112\" y=\"152\" text-anchor=\"middle\" font-size=\"9\" fill=\"#0f172a\">(Üst ve Eş Düzey Konuklar)<\/text>\n                    <rect x=\"85\" y=\"192\" width=\"130\" height=\"22\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"150\" y=\"207\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">1. Onur Kapısı (Koridor)<\/text>\n                    <rect x=\"385\" y=\"192\" width=\"145\" height=\"22\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#475569\"/><text x=\"457\" y=\"207\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">2. Sekreterlik Kapısı<\/text>\n                  <\/svg>\n                <\/div>\n                "}, {"num": "2", "title": "Makamda Ziyaret, Görüşme ve Yürüme Kuralları", "easy": ["Üst veya şeref konuğu <strong>dış kapıda<\/strong>, eş düzey konuk <strong>iç kapıda/makamda<\/strong> karşılanır ve uğurlanır.", "Ast üste <strong>hatır sormaz<\/strong> (<em>“Siz nasılsınız?”<\/em> denmez); üst teşekkür edince <em>“Rica ederim”<\/em> yerine <strong>“Sağ olun / Görevim efendim”<\/strong> denir.", "Yürürken ve otururken ast daima <strong>üstün solunda<\/strong> (yürürken bir adım sol gerisinde) bulunur.", "Üst ziyaretçiye <strong>kendi makam koltuğunu vermek<\/strong> de, onu masa önüne oturtmak da yanlıştır — konuk köşesinde karşılıklı oturulur."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🚪 Giriş, Oturma ve İkram<\/h3><ul><li>Kapı açık olsa da <strong>iki kez hafifçe vurulur<\/strong>, ceket iliklenir.<\/li><li>Üst buyur etmeden oturulmaz; yer gösterilmezse üste göre <strong>sol koltuğa<\/strong> oturulur.<\/li><li>İkram reddedilmez (<em>“Çay lütfedersiniz”<\/em>); bardak masaya değil <strong>sehpaya<\/strong> konur.<\/li><li>Çıkarken yöneticiye sırt dönmeden yüz dönük biçimde çıkılır.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>🚶 Görüşmenin Bitimi ve Yürüyüş<\/h3><ul><li>Yöneticinin konuşmasının yavaşlaması, ayağa kalkması, çayını bitirmesi veya teşekkür etmesi <strong>görüşmenin bittiğini<\/strong> gösterir; hemen izin istenir.<\/li><li>Birden çok ast varsa <strong>üst ortada<\/strong>, 1. kıdemli sağda, 2. ast solda yer alır.<\/li><li>Üst gizli telefon görüşmesi yaparken ast <em>“İzninizle efendim”<\/em> deyip dışarı çıkar.<\/li><\/ul><\/div>\n                <\/div>\n                "}], "do": ["Makama girmeden sekreterden müsaitlik sor, ceketini ilikle ve kapıya iki kez vur.", "Üstünle yürürken daima solunda (bir adım geride) kal; üstü dış kapıda karşılayıp uğurla.", "Üstünü odanda ağırlarken konuk köşesinde karşılıklı otur; ikramı sehpaya koy.", "Üstün gizli telefon görüşmesi sırasında “İzninizle efendim” diyerek odadan çık."], "dont": ["Üstüne “Siz nasılsınız?” diye hatır sorma ve teşekkür edince “Rica ederim” deme.", "Makamına gelen üstüne kendi koltuğunu verme veya onu masa önündeki ziyaretçi koltuğuna oturtma.", "Üstün önüne ya da sağına geçme; makamdan çıkarken arkana bakmadan sırtını dönüp çıkma.", "Çalışma arkadaşların veya amirlerin hakkında üste özel/gizli bilgi verme."], "quiz": [{"q": "1. _____ kurumlarda hangi düzeyde bulunurlarsa bulunsunlar çalışanların uymaları gereken protokol kurallarıdır.", "opts": ["A) Kararname", "B) Sosyal kurallar", "C) Kurum protokolü", "D) Protokol", "E) Siyasi protokol"], "ans": 2, "exp": "Kurum içinde tüm düzeylerdeki çalışanların uyduğu kurallar Kurum Protokolüdür."}, {"q": "2. Aşağıdakilerden hangisi alt düzey ve eş düzey ziyaretlerde uyulması gereken protokol kurallarından biri değildir?", "opts": ["A) Alt düzeylerdekileri oturarak karşılayınız", "B) Eş düzeydekileri konuk koltuğunda ağırlayınız", "C) Saygı duyduğunuz kişilere eşit düzeyde oturunuz", "D) Eş düzey konuk sizi daha önce kapıda karşılamışsa siz de kapıda karşılayınız", "E) Üst düzey yönetici makam odası ortasında karşılanır"], "ans": 4, "exp": "Üst düzey yönetici makam ortasında değil, dış kapıda (veya bina girişinde/asansör kapısında) karşılanır."}, {"q": "3. Göreve başlama, yükselme, evlenme, bayram ve yeni yıl nedeniyle yazılan kutlama yazılarına ne ad verilir?", "opts": ["A) Tebrik yazıları", "B) Mektuplar", "C) Taziye yazıları", "D) Kartvizitler", "E) Teşekkür yazıları"], "ans": 0, "exp": "Kutlama amaçlı yazılan bu yazılara Tebrik yazıları denir."}, {"q": "4. Üst düzey konuklar ile şeref konuğu …………….., eş düzeydekiler kurum içinde karşılanmalı ve uğurlanmalıdır.", "opts": ["A) Dış kapıda", "B) Girişte", "C) Makam odasında", "D) Kurum odasında", "E) Kurum içinde"], "ans": 0, "exp": "Üst düzey konuklar ve şeref konukları daima dış kapıda karşılanır ve uğurlanır."}]}, {"id": 7, "short": "7. Hafta", "title": "Tören Protokolü (Milli, Resmi ve Mahalli Bayramlar)", "subtitle": "Devlet/Resmi tören çeşitleri, sunucu ve konuşma sırası, ulusal/resmi bayramlar ve çelenk koyma töreni", "sections": [{"num": "1", "title": "Tören Çeşitleri, Protokol Sıralaması ve Sunuş Kuralları", "easy": ["<strong>Cumhurbaşkanı'nın katıldığı<\/strong> törenlere <strong>Devlet Töreni<\/strong>; bakan, vali, kaymakam ve rektörlerin katıldığına <strong>Resmi Tören<\/strong> denir.", "Törenler <strong>Saygı Duruşu ve İstiklal Marşı<\/strong> ile başlar; hitap <strong>büyükten küçüğe<\/strong>, konuşma sırası <strong>küçükten büyüğe<\/strong> (en son onur konuğu) yapılır.", "Protokol telgrafları/mesajları <strong>açılış konuşmasından sonra<\/strong> okunur.", "Cumhurbaşkanı (veya eşi) katıldığında yalnızca <em>“Sayın Cumhurbaşkanımız, Sayın Konuklar”<\/em> denir; başka hitap yapılmaz."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Tören Protokol Sıralaması ve Konuşma Yönü\">\n                  <div class=\"diagram-header\">\n                    <h3>🎙️ Görsel Şema: Protokol Sıralaması ve Konuşma Düzeni<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Törenlerde protokol oturma düzeni iki türlü kurulur: Sağdan sola 5 4 3 2 1 veya orta merkezli 5 3 1 2 4. Hitap büyükten küçüğe yapılırken, konuşmacılar en küçükten en büyüğe doğru kürsüye davet edilir; en üst makam yani onur konuğu en son konuşur.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <div class=\"grid-2\">\n                    <div class=\"info-card\"><h3>Sağdan Sola Sıralama<\/h3><p style=\"font-size:1.2rem;font-weight:700;letter-spacing:0.2em;\">5 &nbsp; 4 &nbsp; 3 &nbsp; 2 &nbsp; [1]<\/p><p>1 numara en sağda, astları solunda yer alır.<\/p><\/div>\n                    <div class=\"info-card\"><h3>Orta Merkezli Sıralama<\/h3><p style=\"font-size:1.2rem;font-weight:700;letter-spacing:0.2em;\">5 &nbsp; 3 &nbsp; [1] &nbsp; 2 &nbsp; 4<\/p><p>1 numara ortada, astları bir sağında bir solunda sıralanır.<\/p><\/div>\n                  <\/div>\n                  <ul>\n                    <li><strong>Ast konuşmacı daveti:<\/strong> “... kürsüye davet ediyorum.”<\/li>\n                    <li><strong>Üst/Onur konuğu daveti:<\/strong> “... teşriflerini arz ediyorum.” (<em>“kürsüye teşrif”<\/em> yanlıştır!)<\/li>\n                    <li><strong>Telgraflar:<\/strong> Sadece onur konuğunun <em>üstündeki<\/em> kişilerin mesajları tam okunur; eş düzeylerin adı zikredilir; astlara topluca teşekkür edilir.<\/li>\n                    <li><strong>İçerik:<\/strong> Astlar teknik/ayrıntılı, üstler politik/stratejik ve genel konuşma yapar.<\/li>\n                  <\/ul>\n                <\/div>\n                "}, {"num": "2", "title": "Ulusal, Resmi ve Mahalli Bayramlar", "easy": ["<strong>Ulusal Bayram:<\/strong> 29 Ekim Cumhuriyet Bayramı (Başkentte Dışişleri, Ankara dışında İçişleri Bakanlığı koordinasyonunda; 28 Ekim 13.00'te 21 pare top atışıyla başlar).", "<strong>Resmi Bayramlar:<\/strong> 23 Nisan ve 19 Mayıs (Millî Eğitim Bakanlığı), 30 Ağustos Zafer Bayramı (Genelkurmay Başkanlığı).", "Şeref tribününde <strong>Mülki İdare Amiri (Vali/Kaymakam) ortada<\/strong>, sağında Garnizon Komutanı, solunda Belediye Başkanı yer alır."], "html": "\n                <div class=\"table-wrap\"><table><thead><tr><th>Bayram / Tören<\/th><th>Tarih &amp; Başlangıç<\/th><th>Koordinatör Kurum<\/th><\/tr><\/thead><tbody>\n                  <tr><td><strong>Cumhuriyet Bayramı (Ulusal)<\/strong><\/td><td>28 Ekim 13.00 (21 pare top atışı) – 29 Ekim<\/td><td>Başkent: <strong>Dışişleri Bak.<\/strong> / İller: <strong>İçişleri Bak.<\/strong> (İllerde Vali resepsiyon verir)<\/td><\/tr>\n                  <tr><td><strong>Ulusal Egemenlik ve Çocuk B.<\/strong><\/td><td>23 Nisan (Başkentte MEB Bakanı, illerde öğretmen açış konuşması)<\/td><td><strong>Millî Eğitim Bakanlığı<\/strong><\/td><\/tr>\n                  <tr><td><strong>Atatürk’ü Anma, Gençlik ve Spor B.<\/strong><\/td><td>19 Mayıs 07.00 (Başkent ve Samsun’da 21 pare top atışı)<\/td><td><strong>Millî Eğitim Bakanlığı<\/strong><\/td><\/tr>\n                  <tr><td><strong>Zafer Bayramı<\/strong><\/td><td>30 Ağustos 12.00 (21 pare top atışı)<\/td><td><strong>Genelkurmay Başkanlığı<\/strong><\/td><\/tr>\n                  <tr><td><strong>Mahalli Kurtuluş &amp; Tarihi Günler<\/strong><\/td><td>İlgili gün (Atatürk anıtına çelenk ve tören geçişi)<\/td><td><strong>İçişleri Bakanlığı<\/strong><\/td><\/tr>\n                <\/tbody><\/table><\/div>\n                "}, {"num": "3", "title": "Anıtlara Çelenk Sunma Törenleri", "easy": ["Anıta en az <strong>6 dakika önce<\/strong> varılır. Çelenk kenarı <strong>1,5 m'yi<\/strong>, ayaklar dahil yüksekliği <strong>2 m'yi<\/strong> geçemez.", "Çelenk yerleşimi: <strong>Ortada Mülki İdare Amiri<\/strong>, sağında <strong>TSK<\/strong>, solunda <strong>Belediye<\/strong> çelengi yer alır.", "Çelenk sunumundan hemen sonra 1 dakikalık Saygı Duruşu ve İstiklal Marşı okunur."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Anıta Çelenk Yerleşim Şeması\">\n                  <div class=\"diagram-header\">\n                    <h3>🏛️ Görsel Şema: Atatürk Anıtı Çelenk Yerleşimi<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Atatürk anıtı önünde çelenk yerleşimi şöyledir: Anıtın tam ortasına mülki idare amirliği yani valilik veya kaymakamlık çelengi konur. Onun sağına Türk Silahlı Kuvvetleri çelengi, soluna ise Belediye Başkanlığı çelengi yerleştirilir. Diğer kuruluş çelenkleri bunların yanına yarım daire şeklinde dizilir.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 560 140\" style=\"width:100%;max-width:560px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Ortada Mülki Amirlik çelengi, sağda TSK çelengi, solda Belediye çelengi\">\n                    <rect x=\"200\" y=\"10\" width=\"160\" height=\"36\" rx=\"8\" fill=\"#1d4ed8\"/><text x=\"280\" y=\"33\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#fff\">ATATÜRK ANITI<\/text>\n                    <rect x=\"215\" y=\"64\" width=\"130\" height=\"46\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"280\" y=\"84\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">1. ORTA<\/text><text x=\"280\" y=\"101\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Mülki İdare (Vali)<\/text>\n                    <rect x=\"60\" y=\"72\" width=\"130\" height=\"46\" rx=\"8\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"125\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">SAĞ (Anıta göre)<\/text><text x=\"125\" y=\"109\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">TSK / Garnizon<\/text>\n                    <rect x=\"370\" y=\"72\" width=\"130\" height=\"46\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"435\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">SOL (Anıta göre)<\/text><text x=\"435\" y=\"109\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Belediye Başkanlığı<\/text>\n                  <\/svg>\n                <\/div>\n                "}], "do": ["Sunucu olarak törenden en az 1 saat önce salonda hazır ol, mikrofon ve kürsü düzenini kontrol et.", "Hitabı büyükten küçüğe, konuşmacı sırasını küçükten büyüğe doğru planla.", "Vali veya Bakan konuşmasını bitirip yerine oturmadan teşekkür etme; oturmasını bekle.", "Çelenk töreninde anıta en az 6 dakika önce var; her kurum tek çelenkle katılsın."], "dont": ["Onur konuğu konuştuktan sonra (izin alarak dahi) başka bir konuşmacıyı kürsüye çıkarma.", "“Saygı ve hürmetlerimi sunarım” veya “kürsüye teşriflerini” gibi yanlış ifadeler kullanma.", "Cumhurbaşkanı’nın katıldığı törende uzun hitap listesi okuma.", "Resmî bayram ve anma günleri dışında anıtlara izinsiz çelenk sunma."], "quiz": [{"q": "1. (1) Belediye Başkanı, (2) Vali, (3) Garnizon Komutanı törende konuşmak için çağrılsa sıralama nasıl olur?", "opts": ["A) 1 – 2 – 3", "B) 2 – 1 – 3", "C) 1 – 3 – 2", "D) 2 – 3 – 1"], "ans": 2, "exp": "Konuşma sırası küçükten büyüğe yapılır: önce Belediye Başkanı (1), sonra Garnizon Komutanı (3), en son en üst mülki amir olan Vali (2) konuşur."}, {"q": "2. Devlet düzeninde Cumhurbaşkanı’nın katıldığı törenlere ne ad verilir?", "opts": ["A) Resmî tören", "B) Ulusal tören", "C) Kamusal tören", "D) Devlet töreni", "E) Sosyal tören"], "ans": 3, "exp": "Cumhurbaşkanı’nın katıldığı törenler Devlet Töreni olarak adlandırılır."}, {"q": "3. Törenlerde protokol mesajlarının (telgrafların) okunma yeri neresidir?", "opts": ["A) Açılış konuşmalarından sonra", "B) Açılış konuşmalarından önce", "C) Törenin başlangıcında", "D) Törenin bitiminde", "E) Onur konuğunun konuşmasından sonra"], "ans": 0, "exp": "Protokol telgrafları açılış konuşmalarından sonra okunur."}, {"q": "4. Cumhuriyet Bayramı’nda Başkent dışında resepsiyon düzenleme görevi kime aittir?", "opts": ["A) İçişleri Bakanlığı adına Belediye Başkanına", "B) Vali’ye", "C) Millî Eğitim Müdürüne", "D) Garnizon Komutanına", "E) İl Genel Meclisi Genel Sekreterine"], "ans": 1, "exp": "Başkent dışında Cumhuriyet Bayramı Resepsiyonu köklü bir gelenek olarak Valiler tarafından verilir."}, {"q": "5. Ulusal, resmi ve kurumsal törenlerde törene nasıl başlanır?", "opts": ["A) Plaket sunumu ile", "B) Kokteyl verilerek", "C) İstiklal Marşı ile", "D) Sanatsal bir gösteri ile", "E) Onur konuğunun konuşması ile"], "ans": 2, "exp": "Ulusal, resmi ve kurumsal törenlere Saygı Duruşu ve İstiklal Marşı ile başlanır."}]}, {"id": 8, "short": "8. Hafta", "title": "Kurumsal Törenler I: Göreve Başlama, Karşılama ve Uğurlama", "subtitle": "Kurumsal tören oturma düzeni, devir-teslim, konuk karşılama/uğurlama ve havaalanı özel salonları (VIP/CIP)", "sections": [{"num": "1", "title": "Kurumsal Tören Oturma Düzeni ve Göreve Başlama", "easy": ["Salonda ortaya kürsü, <strong>sağ arkaya Türk Bayrağı<\/strong>, <strong>sol arkaya kurum bayrağı<\/strong> konur; onur konuğu gelmeden program başlamaz.", "Eşsiz kurumsal törende sıra: <strong>7 – 5 – 3 – OK(1) – ES(2) – 4 – 6 – 8<\/strong> (Onur Konuğu sağ merkezde, Ev Sahibi solunda).", "Göreve başlayan kişiye tebrik ziyareti ve onun iade-i ziyareti <strong>ilk 1 hafta içinde<\/strong> yapılır."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Kurumsal Tören Oturma Planı\">\n                  <div class=\"diagram-header\">\n                    <h3>🪑 Görsel Şema: Onur Konuğu Olan Kurumsal Törende Oturma Planı<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Onur konuğu olan eşsiz kurumsal törende ön sıra soldan sağa şu şekilde dizilir: 7, 5, 3, Onur Konuğu 1 numara, Ev Sahibi 2 numara, 4, 6 ve 8. Köşe koltuklar ise geleceği önceden bilinmeyen konuklara ayrılır.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 620 90\" style=\"width:100%;max-width:620px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Ön sıra koltuk dizilimi: 7, 5, 3, Onur Konuğu 1, Ev Sahibi 2, 4, 6, 8\">\n                    <rect x=\"10\" y=\"20\" width=\"66\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"43\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">7<\/text>\n                    <rect x=\"84\" y=\"20\" width=\"66\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"117\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">5<\/text>\n                    <rect x=\"158\" y=\"20\" width=\"66\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"191\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">3<\/text>\n                    <rect x=\"232\" y=\"16\" width=\"78\" height=\"54\" rx=\"8\" fill=\"#1d4ed8\"/><text x=\"271\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#fff\">OK (1)<\/text><text x=\"271\" y=\"57\" text-anchor=\"middle\" font-size=\"9\" fill=\"#dbeafe\">Onur Konuğu<\/text>\n                    <rect x=\"318\" y=\"16\" width=\"78\" height=\"54\" rx=\"8\" fill=\"#0f766e\"/><text x=\"357\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#fff\">ES (2)<\/text><text x=\"357\" y=\"57\" text-anchor=\"middle\" font-size=\"9\" fill=\"#ccfbf1\">Ev Sahibi<\/text>\n                    <rect x=\"404\" y=\"20\" width=\"66\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"437\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">4<\/text>\n                    <rect x=\"478\" y=\"20\" width=\"66\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"511\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">6<\/text>\n                    <rect x=\"552\" y=\"20\" width=\"60\" height=\"46\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#475569\"/><text x=\"582\" y=\"48\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">8<\/text>\n                  <\/svg>\n                <\/div>\n                <p><strong>Göreve Başlama ve Ayrılma:<\/strong> Bir yöneticinin ilk gelişi ve son gidişi resmidir. Görevden ayrılırken astlarla toplantı yapılarak vedalaşılır; eş düzey ve üstlere veda ziyaretinde bulunulur.<\/p>\n                "}, {"num": "2", "title": "Karşılama, Uğurlama ve Havaalanı Özel Salonları", "easy": ["Üst ve şeref konukları <strong>dış kapıda<\/strong>, eş düzeyler <strong>iç/makam kapısında<\/strong>, astlar <strong>makam koltuğunda/odada<\/strong> karşılanır.", "Karşılamada <strong>kıdemli → kıdemsiz<\/strong>; uğurlamada <strong>kıdemsiz → kıdemli<\/strong> sırasıyla el sıkılır.", "Uçağa binerken <strong>önce kıdemsizler, en son üst<\/strong>; inerken <strong>önce üst, sonra astlar<\/strong> iner.", "Havaalanı salonları: <strong>Büyük Şeref Salonu<\/strong> (devlet büyükleri), <strong>VIP<\/strong> (devlet protokolüne dahil kişiler), <strong>CIP<\/strong> (sanatçı, yazar, iş adamı, meslek odası yöneticileri)."], "html": "\n                <div class=\"grid-3\">\n                  <div class=\"info-card\"><h3>🏛️ Büyük Şeref Salonu<\/h3><p>Türk ve yabancı devlet büyüklerinin (rical) resmi ziyaretleri ve basın açıklamaları için kullanılır.<\/p><\/div>\n                  <div class=\"info-card\"><h3>⭐ VIP (Very Important Person)<\/h3><p>Devlet protokolüne dahil kişilerin havaalanlarında karşılanma ve uğurlanmaları için ayrılan özel mekân.<\/p><\/div>\n                  <div class=\"info-card\"><h3>💼 CIP (Commercially Important Person)<\/h3><p>Tanınmış sanatçılar, yazarlar, iş adamları ve meslek kuruluşu yöneticilerinin ağırlandığı özel salon.<\/p><\/div>\n                <\/div>\n                <p><strong>Unutmayın:<\/strong> Uğurlamanın kuralını <em>görüşmenin sonucu<\/em> belirler. Önde gelen kişi salonu terk etmeden kimse ayrılmaz; otomobil hareket etmeden geri dönülmez.<\/p>\n                "}], "do": ["Onur konuğu salona girdiğinde ilk sıradakilerle birlikte ayağa kalk; konuk oturmadan programı başlatma.", "Üst ve şeref konuklarını bina dış kapısında karşıla ve otomobil hareket edene kadar uğurla.", "Uçağa binişte kıdemsizden kıdemliye, inişte üstten asta sırayı gözet.", "Göreve yeni başlayan meslektaşını ilk 1 hafta içinde tebrik et; iade-i ziyaretleri not al."], "dont": ["Onur konuğu veya en üst makam ayrılmadan salondan erken çıkma.", "Protokol köşe koltuklarını gelişigüzel doldurma (son dakika gelecek konuklara ayır).", "VIP (devlet protokolü) ile CIP (iş/sanat dünyası) salonlarının kapsamını karıştırma."], "quiz": [{"q": "1. Resmi makamlarda üst konuklar ve şeref konukları hizmet binasının neresinde karşılanır?", "opts": ["A) Asansör kapısı", "B) İç kapı", "C) Sekreterlik kapısı", "D) Dış kapı", "E) Toplantı salonu kapısı"], "ans": 3, "exp": "Üst konuklar ve şeref konukları daima hizmet binasının dış kapısında karşılanır ve uğurlanır."}, {"q": "2. Devlet protokolüne dahil kişilerin havaalanlarında karşılanma ve uğurlanmaları sırasında kullandıkları özel mekân hangisidir?", "opts": ["A) VIP", "B) Şeref salonu", "C) CIP", "D) Toplantı salonu", "E) Büyük şeref salonu"], "ans": 0, "exp": "Devlet protokolüne dahil kişilerin havaalanlarında kullandığı özel salon VIP (Very Important Person) salonudur."}]}, {"id": 9, "short": "9. Hafta", "title": "Kurumsal Törenler II: Ödül, Plaket, İmza ve Yazışma Protokolü", "subtitle": "Plaket töreni kuralları, imza töreni protokolü, resmi yazışmalarda Arz/Rica ve zarf hitapları", "sections": [{"num": "1", "title": "Ödül, Plaket ve İmza Törenleri", "easy": ["Plaket töreninde en üst makam konuşmasını yaptıktan sonra yerine oturtulmaz; <strong>önce ona plaket verilir<\/strong>, sonra onun vereceği plaketler sırayla sunulur.", "İmza töreninde metin <strong>iki orijinal nüsha<\/strong> hazırlanır, her sayfası uzmanlarca <strong>paraf edilir<\/strong> ve imza sonrası dosyalar <strong>teati (alışveriş)<\/strong> edilir.", "İmza masasında <strong>sağ tarafta konuk yetkililer<\/strong>, <strong>sol tarafta ev sahibi yetkililer<\/strong> oturur; yetkililer arasında <strong>düzey eşitliği<\/strong> şarttır."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>🏆 Ödül ve Plaket Töreni<\/h3><ul><li>Plaket masası ve sorumlu görevli önceden hazırlanır; sunucu sadece anons eder.<\/li><li>Devlet büyükleri salondan ayrılmadan sunucu kürsüsünden ayrılmaz.<\/li><li>Tören sonunda toplu hatıra fotoğrafı çekilir.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>✍️ İmza Töreni Protokolü<\/h3><ul><li>Genellikle <strong>U veya Dikdörtgen<\/strong> masada yapılır; ev sahibi ayakta kısa açılış konuşması yapar.<\/li><li>Devlet düzeyinde dosya kırmızı ciltli, altın yaldızlı ay-yıldızlı olur.<\/li><li>İmza sonrası dosyalar teati edilir, kalem takdimi ve hatıra fotoğrafı gelenektir.<\/li><\/ul><\/div>\n                <\/div>\n                "}, {"num": "2", "title": "Resmi Yazışma, İmza ve Zarf Protokolü", "easy": ["<strong>Arz etmek<\/strong> = sunmak / talep etmek (asta→üste); <strong>Rica etmek<\/strong> = emir vermek (üst→asta).", "<strong>Adli ve askeri kuruluşlara daima “Arz ederim”<\/strong> denir. Tereddütte <em>“Saygılarımla rica ederim”<\/em> sorunu çözer.", "<strong>“Arz ve rica ederim”<\/strong> yalnızca dağıtımlı yazılarda kullanılır; tek kuruma yazılmaz.", "İmza daima <strong>ad-soyadın üstüne<\/strong> ve önemli yazılarda <strong>lacivert mürekkepli dolma kalemle<\/strong> atılır."], "html": "\n                <div class=\"table-wrap\"><table><thead><tr><th>Yazışma Durumu<\/th><th>Doğru Kural<\/th><\/tr><\/thead><tbody>\n                  <tr><td><strong>Adli ve Askeri Kuruluşlara<\/strong><\/td><td>Daima <strong>“Arz ederim”<\/strong> kullanılır.<\/td><\/tr>\n                  <tr><td><strong>Eş Düzey Kuruluşlara<\/strong><\/td><td>Karşılıklılık esastır (“arz” ile gelene arz, “rica” ile gelene rica).<\/td><\/tr>\n                  <tr><td><strong>Makama vs. Birime Yazılar<\/strong><\/td><td>Makama yazılanlar makamın imzasıyla, birime yönelik yazılar birim amirinin imzasıyla gönderilir.<\/td><\/tr>\n                  <tr><td><strong>Zarf Üstü Hitap (Eşli)<\/strong><\/td><td>“Sayın Cumhurbaşkanı ve Bayan Emine Erdoğan” — <strong>“Eşi” sözcüğü asla kullanılmaz!<\/strong><\/td><\/tr>\n                  <tr><td><strong>Elden Takdim &amp; Özel Mektup<\/strong><\/td><td>Elden giden zarfın sağ üstüne “Elden Takdim” yazılır ve <strong>zarf kapatılmaz<\/strong>. Özel mektup ve tebrik kartları <strong>el yazısıyla<\/strong> yazılır.<\/td><\/tr>\n                <\/tbody><\/table><\/div>\n                "}], "do": ["İmza töreninde tarafların düzey eşitliğini sağla ve metnin her sayfasını uzmanlara paraflat.", "Adli ve askeri makamlara daima “Arz ederim” ifadesini kullan.", "Önemli resmi belgeleri okunaklı şekilde, ad-soyadın üstüne ve lacivert dolma kalemle imzala.", "Astların üstlere gönderdiği özel tebrik kartlarını el yazısıyla yaz."], "dont": ["Tek bir kuruma yazılan yazıda “Arz ve rica ederim” ifadesini kullanma.", "Zarf üzerinde eşli hitap yazarken “... ve Eşi” ifadesini kullanma.", "Sözlü veya yazılı iletişimde büyüklere “başarılar dilerim” deme.", "Elden takdim edilecek resmi mektubun zarfını kapatma."], "quiz": [{"q": "1. Aşağıdakilerden hangisi protokolün özelliklerinden biri değildir?", "opts": ["A) Bir toplantı, oturum veya soruşturma sonunda imzalanan belge", "B) Diplomatlar arasında yapılan anlaşma tutanağı", "C) Resmî ilişkilerde ve işlemlerde ciddiyet", "D) En az iki taraf arasında yapılan ön sözleşme", "E) Kişinin kendisini temsil etmesi"], "ans": 4, "exp": "Protokolde hiç kimse kendisini temsil etmez; daima kurumunu, makamını ve unvanını temsil eder."}, {"q": "2. Adli ve askeri kuruluşlara “………………..” ifadesi kullanılmalıdır.", "opts": ["A) Bilgi ve onaylarınıza sunarım", "B) Arz ederim", "C) Saygılarımla rica ederim", "D) Rica ederim", "E) Bilgi, olurlarınıza sunarım"], "ans": 1, "exp": "Resmi yazışma protokolüne göre adli ve askeri kuruluşlara daima “Arz ederim” ifadesi kullanılır."}, {"q": "3. Aşağıdakilerden hangisi protokol imza törenlerinde uyulması gereken kurallardan biri değildir?", "opts": ["A) İmzalayacak yetkililer arasında düzey eşitliği bulunmayabilir.", "B) Belirlenen gün ve saatte ev sahibi kurumun toplantı salonunda düzenlenir.", "C) Tarafların uzmanları tarafından metinlerin her sayfası altına paraf atılır.", "D) Metin, uzman heyet tarafından mevzuat ve yönetici talimatlarına göre hazırlanır."], "ans": 0, "exp": "İmza törenlerinde tarafların yetkilileri arasında düzey eşitliği (denklik) bulunması temel kuraldır."}]}, {"id": 10, "short": "10. Hafta", "title": "Toplantı Protokolü ve Masa Düzenleri", "subtitle": "Toplantı masa türleri, oturma sıralaması, gündem ve toplantı tutanağı kuralları", "sections": [{"num": "1", "title": "Toplantı Masa Düzenleri ve Amaçları", "easy": ["<strong>Yuvarlak Masa:<\/strong> Görüş alışverişi ve katılım sağlamak için.", "<strong>Kare Masa:<\/strong> Kısa ve öz görüşmeler için.", "<strong>Dikdörtgen ve U Masa:<\/strong> Otorite altında toplantılar için (<strong>Konferans düzeni:<\/strong> kalabalık bilgilendirme/emir).", "<strong>Köşegen / Hilal Masa:<\/strong> Demokratik katılım; <strong>Balıksırtı / Okul düzeni:<\/strong> daha mesafeli ve sessiz ortam için."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Toplantı Masa Düzenleri Görsel Şeması\">\n                  <div class=\"diagram-header\">\n                    <h3>🪑 Görsel Şema: 4 Temel Toplantı Masa Düzeni<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Dört temel toplantı masa düzeni vardır: Yuvarlak masa görüş alışverişi ve eşit katılım sağlar. Kare masa kısa ve öz görüşmeler içindir. Dikdörtgen ve U masa otorite altında resmi toplantılarda kullanılır; birinci öncelikli yer başkanın sağıdır. Hilal ve köşegen masa ise demokratik katılım içindir.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 640 155\" style=\"width:100%;max-width:640px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Soldan sağa Yuvarlak masa, Kare masa, U masa ve Dikdörtgen masa şemaları\">\n                    <circle cx=\"80\" cy=\"65\" r=\"38\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"80\" y=\"69\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Yuvarlak<\/text><text x=\"80\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Fikir Alışverişi<\/text>\n                    <rect x=\"200\" y=\"30\" width=\"70\" height=\"70\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"235\" y=\"69\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Kare<\/text><text x=\"235\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Kısa &amp; Öz<\/text>\n                    <path d=\"M350,30 H440 V100 H420 V50 H370 V100 H350 Z\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"395\" y=\"44\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"700\" fill=\"#0f172a\">Başkan<\/text><text x=\"395\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">U Masa (Otorite)<\/text>\n                    <rect x=\"500\" y=\"32\" width=\"110\" height=\"66\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/><text x=\"555\" y=\"69\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Dikdörtgen<\/text><text x=\"555\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">Resmi / Çift Taraflı<\/text>\n                  <\/svg>\n                <\/div>\n                <p><strong>Oturma Kuralı:<\/strong> Birinci öncelikli yer daima <strong>toplantı başkanının sağıdır<\/strong>. Astlar başkanın sağına ve soluna rütbe ve/veya kıdemlerine göre yerleştirilir. Çift taraflı toplantılarda <strong>konuk taraf duvar önünde<\/strong> oturur.<\/p>\n                "}, {"num": "2", "title": "Toplantı Öncesi, Sırası ve Sonrası Kuralları", "easy": ["Toplantı daveti <strong>yazılı<\/strong> yapılır; gündem <strong>3–5 gün önce<\/strong> (maddeler “bilgi/tartışma/karar için” diye işaretlenerek) bildirilir.", "Toplantı <strong>tam saatinde başlar<\/strong> (geç kalanlar beklenmez); söz verme hakkı yalnızca <strong>toplantı başkanına<\/strong> aittir.", "Toplantı tutanakları katılımcılara <strong>en az 24, en geç 48 saat içinde<\/strong> dağıtılır."], "html": "\n                <div class=\"grid-3\">\n                  <div class=\"info-card\"><h3>📋 Öncesinde<\/h3><ul><li>Davette yer, başlangıç-bitiş saati ve gündem yazılır.<\/li><li>Materyaller katılımcı sayısı kadar çoğaltılıp önceden dağıtılır.<\/li><li>Salonda herkesin görebileceği bir <strong>saat<\/strong> bulundurulur.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>⏱️ Sırasında<\/h3><ul><li>Telefon veya ziyaretçiyle toplantı bölünmez.<\/li><li>Önce <strong>genç katılımcılardan<\/strong> deneyim/uzmanlık görüşü alınır.<\/li><li>Sonunda herkese 1–2 cümlelik <strong>“son söz”<\/strong> fırsatı tanınır.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>📄 Sonrasında<\/h3><ul><li>Tutanak <strong>24–48 saat<\/strong> içinde dağıtılır ve imzalatılır.<\/li><li>Alınan kararlar toplantıda olmayan ilgili birimlere derhal duyurulur.<\/li><li>Rutin dışındaki toplantılarda teşekkür mektubu yollanır.<\/li><\/ul><\/div>\n                <\/div>\n                "}], "do": ["Gündemi 3–5 gün önce yazılı gönder ve toplantıyı tam bildirilen saatte başlat.", "Katılımcıları toplantı başkanının sağından başlayarak rütbe/kıdem sırasına göre oturt.", "Toplantı tutanağını 24–48 saat içinde katılımcılara dağıt ve kararları takip et.", "Toplantıya katılamayacaksan veya yerine birini göndereceksen önceden haber ver."], "dont": ["Geciken katılımcıları bekleyerek zamanında gelenlere saygısızlık etme.", "Toplantının telefon görüşmeleri veya ziyaretçiler tarafından bölünmesine izin verme.", "Acil bir durum olmadıkça toplantıyı izinsiz terk etme veya aynı anda birden fazla kişi konuşma."], "quiz": [{"q": "1. Fikir alışverişi ve katılımı sağlamak amacıyla tercih edilen toplantı masa düzeni hangisidir?", "opts": ["A) Dikdörtgen düzen", "B) Yuvarlak masa düzeni", "C) Köşegen düzen", "D) Konferans düzeni", "E) Kare masa düzeni"], "ans": 1, "exp": "Yuvarlak masa düzeni görüş alışverişi ve eşit katılım sağlamak için tercih edilir."}, {"q": "2. Çok sayıda kişinin katılacağı, bilgilendirme, yönlendirme ve emir verme amaçlı tek taraflı toplantılarda hangi düzen kullanılır?", "opts": ["A) Yuvarlak masa", "B) Konferans düzeni", "C) Dikdörtgen masa", "D) U masa", "E) V masa"], "ans": 1, "exp": "Çok sayıda katılımcıya tek taraflı bilgilendirme ve yönlendirme için Konferans düzeni uygundur."}, {"q": "3. Bir kurumda yönetici kendi astlarıyla toplantı yapacaksa yönetici asistanı astları nasıl yerleştirir?", "opts": ["A) Rütbe ve/veya kıdemlerine göre sağa ve sola", "B) Yaş durumlarına göre sağa ve sola", "C) Cinsiyete göre sağa ve sola", "D) Geliş sıralarına göre sağa ve sola", "E) Gündem maddelerine göre sağa ve sola"], "ans": 0, "exp": "Astlar toplantı başkanının sağına ve soluna rütbe ve/veya kıdemlerine göre yerleştirilir."}]}, {"id": 11, "short": "11. Hafta", "title": "Taşıt (Makam Otomobili) ve Kıyafet Protokolü", "subtitle": "Makam aracı, özel araç ve takside oturma düzeni; resmi kıyafetler, renklerin anlamı ve kravat kuralları", "sections": [{"num": "1", "title": "Makam Otomobili ve Özel Araçlarda Oturma Düzeni", "easy": ["Şoförlü resmi (makam) araçta <strong>1 numaralı protokol makamı SAĞ ARKA KÖŞE<\/strong>dir; makam sahibinin eşi <strong>sol arkada<\/strong> oturur.", "Ön sağ koltukta <strong>KSMT<\/strong> (Koruma, Sekreter, Memur, Mihmandar, Tercüman) oturur; arkada 3 kişi varsa <strong>en kıdemsiz ortaya<\/strong> oturur.", "<strong>Özel araçta<\/strong> (aracı sahibi kullanıyorsa) 1 numaralı yer <strong>şoförün yanı (ön sağ)<\/strong> koltuktur.", "Resmi araca binerken <strong>önce üst, sonra ast<\/strong> biner; inerken <strong>önce üst<\/strong> iner."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Makam Otomobili ve Özel Araç Oturma Düzeni\">\n                  <div class=\"diagram-header\">\n                    <h3>🚘 Görsel Şema: Makam Aracı vs. Özel Araç Oturma Planı<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Şoförlü makam otomobilinde şoför ön solda, koruma veya sekreter ön sağda oturur. En önemli protokol koltuğu sağ arka köşedir; makam sahibi buraya oturur. Eşi veya ikinci kıdemli kişi sol arkada oturur. Aracı sahibinin kullandığı özel otomobilde ise birinci öncelikli koltuk sürücünün yanı yani ön sağ koltuktur.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <svg viewBox=\"0 0 600 180\" style=\"width:100%;max-width:600px;display:block;margin:0 auto;\" role=\"img\" aria-label=\"Solda şoförlü makam aracı planı (sağ arka makam koltuğu), sağda özel araç planı (ön sağ konuk koltuğu)\">\n                    <!-- Makam Aracı -->\n                    <rect x=\"30\" y=\"15\" width=\"230\" height=\"150\" rx=\"22\" fill=\"#f8fafc\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n                    <text x=\"145\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">MAKAM ARACI (Şoförlü)<\/text>\n                    <rect x=\"50\" y=\"48\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#e2e8f0\" stroke=\"#475569\"/><text x=\"92\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Şoför<\/text>\n                    <rect x=\"155\" y=\"48\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#64748b\"/><text x=\"197\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">KSMT<\/text>\n                    <rect x=\"50\" y=\"106\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/><text x=\"92\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">2 (Eş / Ast)<\/text>\n                    <rect x=\"155\" y=\"106\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#1d4ed8\"/><text x=\"197\" y=\"126\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#fff\">1. MAKAM<\/text><text x=\"197\" y=\"142\" text-anchor=\"middle\" font-size=\"9\" fill=\"#dbeafe\">(Sağ Arka)<\/text>\n                    <!-- Özel Araç -->\n                    <rect x=\"340\" y=\"15\" width=\"230\" height=\"150\" rx=\"22\" fill=\"#f8fafc\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n                    <text x=\"455\" y=\"36\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f766e\">ÖZEL ARAÇ (Sahibi Sürüyor)<\/text>\n                    <rect x=\"360\" y=\"48\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#e2e8f0\" stroke=\"#475569\"/><text x=\"402\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">Ev Sahibi<\/text>\n                    <rect x=\"465\" y=\"48\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#0f766e\"/><text x=\"507\" y=\"68\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#fff\">1. KONUK<\/text><text x=\"507\" y=\"84\" text-anchor=\"middle\" font-size=\"9\" fill=\"#ccfbf1\">(Ön Sağ)<\/text>\n                    <rect x=\"360\" y=\"106\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#64748b\"/><text x=\"402\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">3. Ev S. Hanım<\/text>\n                    <rect x=\"465\" y=\"106\" width=\"85\" height=\"44\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#b45309\"/><text x=\"507\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">2. Konuk Hanım<\/text>\n                  <\/svg>\n                <\/div>\n                "}, {"num": "2", "title": "Kıyafet ve Kravat Protokolü", "easy": ["Resmi ortamda erkeklerde <strong>lacivert/siyah/koyu füme takım<\/strong>, hanımlarda gündüz <strong>tayyör<\/strong>, gece <strong>uzun tuvalet<\/strong> giyilir.", "<strong>Kahverengi<\/strong> resmi kıyafetlerde kullanılmamalıdır; lacivert inandırıcı, siyah olgunluğu simgeler.", "Kravat ucu <strong>kemer tokasını kapatmalı<\/strong>, gömlek daima açık renk olmalı, kravat <strong>figürlü/resimli olmamalı<\/strong>, kravatla <strong>bağcıklı ayakkabı<\/strong> giyilmelidir.", "Meslek yönetmeliklerine göre giyilen özel kıyafetlere <strong>Resmî Kisve (Mesleki Kıyafet)<\/strong> denir."], "html": "\n                <div class=\"grid-2\">\n                  <div class=\"info-card\"><h3>👔 Erkeklerde Resmi Giyim<\/h3><ul><li><strong>Takım Elbise:<\/strong> Resmi (uyumlu en fazla 3 renk); iki parça yarı resmi; kravatsız spor.<\/li><li><strong>Smokin:<\/strong> Siyah saten yakalı, beyaz gömlek ve papyon (paçasız pantolon).<\/li><li><strong>Frak:<\/strong> Çok resmi devlet/diplomasi davetleri (kuyruklu siyah ceket).<\/li><li><strong>Jaketatay:<\/strong> Siyah ceket, beyaz pantolon, gri kravat, silindir şapka, beyaz eldiven.<\/li><\/ul><\/div>\n                  <div class=\"info-card\"><h3>👗 Hanımlarda Resmi Giyim<\/h3><ul><li><strong>Tayyör (Etek-Ceket):<\/strong> Resmi (aynı renk ve sade, resmi ortamda 1–2 renk).<\/li><li><strong>Pantolon-Ceket / Döpiyes:<\/strong> Yarı resmi ve iş/sosyal ortamlar.<\/li><li><strong>Tuvalet (Gece Elbisesi):<\/strong> Eşinin frak/smokin giydiği akşam törenlerinde (gece şapka giyilmez).<\/li><li><strong>Aksesuar:<\/strong> Şapka varsa eldiven de takılır; kolye küpeyle uyumlu olmalıdır.<\/li><\/ul><\/div>\n                <\/div>\n                <p><strong>Renklerin Dili:<\/strong> Lacivert = inandırıcılık ve etki • Siyah = olgunluk • Beyaz = saflık ve kararlılık • Gri = ciddiyet ve yavaşlık • Mor = kötümserlik.<\/p>\n                "}], "do": ["Şoförlü makam aracında sağ arka köşeyi daima en üst makama bırak.", "Kravatın ucunu kemer tokasını kapatacak şekilde bağla; açık renk düz gömlekle kontrast kravat seç.", "Tören ve resmi davetlerde davetiyede belirtilen kıyafete uy; belirtilmemişse koyu renk tercih et.", "Üstünü kendi aracına aldıysan, üstün inerken sen de araçtan in."], "dont": ["Resmi kıyafetlerde kahverengi takım veya spor (kareli/düğmeli yaka) gömlek üzerine kravat kullanma.", "Çarpıcı/figürlü/resimli kravat takma ve ceplerde şişkinlik yapan eşya taşıma.", "Şoförlü makam aracında üstün sağ arka koltuğuna oturma."], "quiz": [{"q": "1. Aşağıdakilerden hangisi erkeklerin kıyafet protokolü ile ilgili yanlış bir ifadedir?", "opts": ["A) Resmî ortamlarda kravatın rengi, elbise ve gömlekten çok farklı, çarpıcı ve canlı bir renkte olmalıdır.", "B) Akşam resmî ortamlarda manşetli beyaz poplin veya ipek gömlek giyilir.", "C) Sivil erkekler resmi kıyafet olarak siyah, lacivert veya koyu füme takım elbise giyer."], "ans": 0, "exp": "Resmî ortamlarda kravat çarpıcı/aykırı değil, gömlek ve ceketin renkleriyle uyumlu olmalıdır."}, {"q": "2. Resmî kisve olarak bilinen ve bazı meslek dallarında tüzük/yönetmeliğe göre giyilen kıyafetlere ne ad verilir?", "opts": ["A) Yarı resmî kıyafet", "B) Mesleki kıyafet", "C) Serbest kıyafet", "D) Resmî kıyafet", "E) Sosyal kıyafet"], "ans": 1, "exp": "Bazı meslek dallarında tüzük ve yönetmelik esaslarına göre giyilen resmi kisveler Mesleki Kıyafettir."}, {"q": "3. Resmî ortamlarda giyilen kıyafetlerde kullanılmaması gereken renk hangisidir?", "opts": ["A) Siyah", "B) Lacivert", "C) Mavi", "D) Kahverengi", "E) Beyaz"], "ans": 3, "exp": "Resmî giyimde kahverengi takım elbise kullanılmaz; lacivert, siyah veya koyu füme tercih edilir."}, {"q": "4. Yüksek mevkideki bir kimsenin emrine verilen araba aşağıdakilerden hangisidir?", "opts": ["A) Resmî Araç", "B) Otomobil", "C) Makam Aracı", "D) Ticari Araç", "E) Servis Aracı"], "ans": 2, "exp": "Yüksek mevkideki yöneticinin emrine tahsis edilen araca Makam Aracı denir."}]}, {"id": 12, "short": "12. Hafta", "title": "Bayrak Protokolü", "subtitle": "Türk Bayrağı Kanunu, çekme-indirme saatleri, yarıya indirme, makam/araç ve uluslararası bayrak yerleşimi", "sections": [{"num": "1", "title": "Türk Bayrağının Çekilmesi, İndirilmesi ve Yarıya İndirme", "easy": ["Bayrak ilke olarak sabah <strong>08.00'de hızla çekilir<\/strong>, gün batımında <strong>yavaş yavaş indirilir<\/strong>.", "Türk Bayrağı <strong>10 Kasım'da<\/strong> (ve ilan edilen ulusal yas günlerinde) yarıya indirilir — önce tepeye çekilir, sonra yarıya indirilir.", "<strong>TBMM'deki bayrak hiçbir zaman<\/strong>, <strong>Anıtkabir'deki bayrak ise 10 Kasım dışında<\/strong> asla yarıya indirilmez."], "html": "\n                <div class=\"quote-box\"><strong>Yasal Dayanak:<\/strong> 1983 tarihli <em>Türk Bayrağı Yasası<\/em> ve 1985 tarihli <em>Türk Bayrağı Tüzüğü<\/em>.<\/div>\n                <p>Bayrak törenlerinde <strong>İstiklal Marşı'nın ilk iki kıtasının<\/strong> söylenmesi esastır. Eğitim-öğretim kurumlarının açılış/kapanışında ve ulusal/genel tatillerin başlangıcında bayrak töreni yapılır. Solmuş veya eskimiş bayrak asla çöpe atılmaz, usulüne uygun şekilde imha edilir.<\/p>\n                "}, {"num": "2", "title": "Makam Odası, Makam Aracı ve Uluslararası Konferansta Bayrak Yerleşimi", "easy": ["Makam odasında <strong>sağ geride Türk Bayrağı<\/strong>, <strong>sol geride kurum bayrağı<\/strong> (daha küçük, ay-yıldızsız direk) bulunur.", "Makam aracında <strong>sağ ön çamurlukta Türk Bayrağı<\/strong>, varsa <strong>sol ön çamurlukta fors<\/strong> bulunur. Makam sahibi araçta değilse bayrak çekilmez!", "<strong>Cumhurbaşkanı'nın bulunduğu yerde<\/strong> kimsenin taşıtına bayrak ve fors çekilemez.", "Uluslararası konferansta <strong>ev sahibi orta direğe<\/strong>; konuk bayraklar İngilizce alfabetik sırayla 1. sol, 2. sağ şeklinde dizilir. Yabancı bayrak Türk bayrağından büyük olamaz."], "html": "\n                <div class=\"diagram-box\" role=\"region\" aria-label=\"Bayrak Yerleşimi Şeması\">\n                  <div class=\"diagram-header\">\n                    <h3>🇹🇷 Görsel Şema: Makam Aracı ve Uluslararası Konferansta Bayrak<\/h3>\n                    <button type=\"button\" class=\"btn btn-tts\" data-speak-text=\"Makam aracında Türk Bayrağı sağ ön çamurluğa, fors ise sol ön çamurluğa çekilir; makam sahibi araçta değilse bayrak çekilmez. Uluslararası konferanslarda ev sahibi ülkenin bayrağı orta direkte yer alır; birinci konuk bayrak orta direğin soluna, ikinci konuk bayrak sağına yerleştirilir. Konferans sahnesinde bayrak konuşmacının sağına konur.\">🔊 Şemayı Betimle<\/button>\n                  <\/div>\n                  <div class=\"grid-2\">\n                    <div class=\"info-card\"><h3>🚘 Makam Aracı<\/h3><ul><li><strong>Sağ Ön Çamurluk:<\/strong> Türk Bayrağı (ay-yıldızlı direk)<\/li><li><strong>Sol Ön Çamurluk:<\/strong> Fors / Özel Kurum Bayrağı<\/li><li><em>Kural:<\/em> Özel gezilerde ve makam sahibi yokken bayrak çekilmez.<\/li><\/ul><\/div>\n                    <div class=\"info-card\"><h3>🌐 Uluslararası Toplantı<\/h3><ul><li><strong>Orta Direk:<\/strong> Ev Sahibi Devlet Bayrağı<\/li><li><strong>1. Sol / 2. Sağ:<\/strong> Konuk Bayraklar (İngilizce alfabetik)<\/li><li><strong>Konferans Kürsüsü:<\/strong> Konuşmacının sağında yer alır.<\/li><\/ul><\/div>\n                  <\/div>\n                <\/div>\n                "}], "do": ["Bayrağı gönder direğine hızla çek, gün batımında yavaş yavaş indir ve toprağa/suya değdirme.", "10 Kasım’da bayrağı önce tepeye kadar çek, ardından yarıya indir.", "Konferans sahnesinde bayrağı konuşmacının sağına; makam odasında masanın sağ gerisine yerleştir.", "Eskimiş veya solmuş bayrakları çöpe atmadan yönetmeliğe uygun biçimde imha et."], "dont": ["Türk Bayrağını yırtık, kirli, soluk, buruşuk kullanma; siyasi parti/dernek amblemlerine fon yapma.", "Resmî yemin törenleri ve şehit/devlet cenazeleri dışında masa örtüsü, kürsü örtüsü veya elbise olarak kullanma.", "Makam sahibi içinde değilken veya Cumhurbaşkanı’nın bulunduğu yerde başka taşıtlara bayrak/fors çekme.", "Yabancı bayrakları Türk Bayrağından daha büyük ebatta veya daha yüksek direkte kullanma."], "quiz": [{"q": "1. Aşağıdakilerden hangisi Türk Bayrağı ile ilgili doğru özelliklerden biri değildir?", "opts": ["A) Siyasi partiler tarafından amblem olarak kullanılabilir.", "B) Bayrak törenlerinde İstiklal Marşı’nın ilk iki kıtasının söylenmesi esastır.", "C) Eğitim ve öğretim kurumlarının açılmasında ve kapanmasında bayrak töreni yapılır.", "D) Ulusal tatiller ve genel tatillerin başlamasında bayrak töreni yapılır."], "ans": 0, "exp": "Türk Bayrağı Kanunu gereği bayrak hiçbir siyasi parti, dernek veya vakfın ambleminde fon veya sembol olarak kullanılamaz."}, {"q": "2. Hangi özel günlerde Türk Bayrağı yarıya indirilir?", "opts": ["A) 10 Kasım’da", "B) Milli bayramlarda", "C) Tatil günlerinde", "D) Hiçbiri"], "ans": 0, "exp": "Türk Bayrağı Yasası gereği bayrak her yıl 10 Kasım’da (ve ilan edilen ulusal yas günlerinde) yarıya indirilir."}]}];
+
+    let currentWeekId = 1;
+    let completedWeeks = {};
+    try {
+      const saved = localStorage.getItem('protokol_completed_weeks');
+      if (saved) completedWeeks = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveProgress() {
+      try { localStorage.setItem('protokol_completed_weeks', JSON.stringify(completedWeeks)); } catch (e) {}
+      const count = Object.keys(completedWeeks).filter(k => completedWeeks[k]).length;
+      document.getElementById('overall-progress').textContent = 'Tamamlanan: ' + count + ' / 12 Hafta';
+    }
+
+    // === ERİŞİLEBİLİRLİK ARAÇLARI ===
+    const announcer = document.getElementById('live-announcer');
+    function announce(msg) {
+      announcer.textContent = '';
+      setTimeout(() => { announcer.textContent = msg; }, 50);
+    }
+
+    let currentFontSize = 18;
+    const setFontSize = (size) => {
+      currentFontSize = Math.min(26, Math.max(14, size));
+      document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+      announce('Yazı boyutu ' + currentFontSize + ' piksel.');
+    };
+    document.getElementById('btn-font-dec').addEventListener('click', () => setFontSize(currentFontSize - 2));
+    document.getElementById('btn-font-reset').addEventListener('click', () => setFontSize(18));
+    document.getElementById('btn-font-inc').addEventListener('click', () => setFontSize(currentFontSize + 2));
+
+    function bindToggle(btnId, className, label, exclusive = []) {
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        const active = !document.body.classList.contains(className);
+        if (active) {
+          exclusive.forEach(item => {
+            document.body.classList.remove(item.cls);
+            document.getElementById(item.id).setAttribute('aria-pressed', 'false');
+          });
+        }
+        document.body.classList.toggle(className, active);
+        btn.setAttribute('aria-pressed', String(active));
+        announce(label + (active ? ' açıldı.' : ' kapatıldı.'));
+      });
+    }
+    bindToggle('btn-dyslexia', 'mode-dyslexia', 'Disleksi dostu mod');
+    bindToggle('btn-easy', 'mode-easy-only', 'Sadece hap bilgiler modu');
+    bindToggle('btn-ruler', 'mode-ruler', 'Okuma cetveli');
+    bindToggle('btn-dark', 'mode-dark', 'Koyu tema', [{ id: 'btn-contrast', cls: 'mode-contrast' }]);
+    bindToggle('btn-contrast', 'mode-contrast', 'Yüksek kontrast modu', [{ id: 'btn-dark', cls: 'mode-dark' }]);
+
+    const ruler = document.getElementById('reading-ruler');
+    window.addEventListener('mousemove', (e) => {
+      if (document.body.classList.contains('mode-ruler')) ruler.style.top = e.clientY + 'px';
+    });
+
+    // === TÜRKÇE SESLİ OKUMA VE SES SEÇİCİ ===
+    const rateSelect = document.getElementById('tts-rate');
+    const voiceSelect = document.getElementById('tts-voice');
+    let availableVoices = [];
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = window.speechSynthesis.getVoices() || [];
+      const trVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+      availableVoices = trVoices.length ? trVoices : all;
+
+      const prev = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+      if (availableVoices.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Varsayılan Türkçe Ses';
+        voiceSelect.appendChild(opt);
+        return;
+      }
+
+      availableVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        const cleanName = v.name.replace(/Microsoft |Google |Online \(Natural\) /g, '').trim();
+        const tag = /natural|online|emel|ahmet/i.test(v.name) ? ' ★' : '';
+        opt.textContent = cleanName + tag;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (prev && availableVoices.some(v => v.name === prev)) {
+        voiceSelect.value = prev;
+      } else {
+        const preferred = availableVoices.find(v => /emel|ahmet|natural|google/i.test(v.name));
+        if (preferred) voiceSelect.value = preferred.name;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    voiceSelect.addEventListener('change', () => {
+      announce('Ses değiştirildi: ' + voiceSelect.options[voiceSelect.selectedIndex].text);
+    });
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('Tarayıcınız yerleşik sesli okumayı desteklemiyor.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'tr-TR';
+      utter.rate = parseFloat(rateSelect.value || '1');
+      const selectedName = voiceSelect.value;
+      const chosen = availableVoices.find(v => v.name === selectedName)
+        || availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+      if (chosen) utter.voice = chosen;
+      window.speechSynthesis.speak(utter);
+      announce('Sesli okuma başlatıldı.');
+    }
+
+    document.getElementById('btn-tts-stop').addEventListener('click', () => { stopSpeech(); announce('Sesli okuma durduruldu.'); });
+    document.getElementById('btn-tts-all').addEventListener('click', () => {
+      const container = document.getElementById('hafta-icerik');
+      const clean = container.innerText.replace(/🔊 Bölümü Dinle|🔊 Şemayı Betimle|🔊 Dinle/g, '');
+      speakText(clean);
+    });
+
+    // === HAFTA MENÜSÜ ===
+    function renderWeekNav() {
+      const grid = document.getElementById('week-grid');
+      grid.innerHTML = '';
+      WEEKS_DATA.forEach(w => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'week-btn' + (w.id === currentWeekId ? ' active' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(w.id === currentWeekId));
+        const doneIcon = completedWeeks[w.id] ? '✅' : '';
+        btn.innerHTML = '<span class="week-btn-top"><span>' + w.short + '</span><span>' + doneIcon + '</span></span>' +
+                        '<span class="week-btn-title">' + w.title + '</span>';
+        btn.addEventListener('click', () => loadWeek(w.id, true));
+        grid.appendChild(btn);
+      });
+      saveProgress();
+    }
+
+    // === ARAMA ===
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+      if (q.length < 2) {
+        searchResults.classList.remove('show');
+        searchResults.innerHTML = '';
+        return;
+      }
+      const matches = [];
+      WEEKS_DATA.forEach(w => {
+        w.sections.forEach((sec, sIdx) => {
+          const hay = (w.title + ' ' + sec.title + ' ' + sec.easy.join(' ') + ' ' + sec.html).replace(/<[^>]+>/g, ' ').toLocaleLowerCase('tr-TR');
+          if (hay.includes(q)) {
+            matches.push({ weekId: w.id, weekShort: w.short, secId: 'sec-' + sIdx, title: sec.title });
+          }
+        });
+      });
+      searchResults.innerHTML = '<strong>Arama Sonuçları (' + matches.length + '):</strong>';
+      if (matches.length === 0) {
+        searchResults.innerHTML += '<p style="margin:0.4rem 0 0;">Eşleşen konu bulunamadı.</p>';
+      } else {
+        matches.slice(0, 8).forEach(m => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'search-res-item';
+          b.textContent = m.weekShort + ' → ' + m.title;
+          b.addEventListener('click', () => {
+            searchResults.classList.remove('show');
+            loadWeek(m.weekId, false);
+            setTimeout(() => {
+              const target = document.getElementById(m.secId);
+              if (target) target.scrollIntoView({ behavior: 'smooth' });
+            }, 60);
+          });
+          searchResults.appendChild(b);
+        });
+      }
+      searchResults.classList.add('show');
+    });
+
+    // === PROKSEMİK ETKİLEŞİMİ (1. HAFTA) ===
+    const proxData = {
+      mahrem: { title: '1. Mahrem (Özel) Alan — 0–25 cm (İçli-Dışlı Mesafe)', desc: 'Gövdeden itibaren 25 cm’lik alanı kapsar. Vücut temasına ve aşırı yakınlık duyulan kişilere izin verilen en iç çemberdir.' },
+      kisisel: { title: '2. Kişisel Alan — 25–100 cm (Samimi Mesafe)', desc: 'İki arkadaşın konuşurken koruduğu alandır. Aile fertleri, yakın dostlar ve mesai arkadaşları bu mesafededir.' },
+      sosyal: { title: '3. Sosyal Alan — 100–250 cm (Toplumsal Mesafe)', desc: 'Resmi ilişkilerin gerçekleştiği, toplantılar, davetler ve samimiyetin az olduğu kişilerle korunan alandır.' },
+      genel: { title: '4. Genel Alan — 250 cm ve Üzeri (Yabancılar İçin Mesafe)', desc: 'Birbirini hiç tanımayan insanların veya kalabalık bir gruba hitap ederken korunan kamusal mesafedir.' }
+    };
+
+    function bindProxemic() {
+      const detail = document.getElementById('prox-detail');
+      if (!detail) return;
+      const selectZone = (zone) => {
+        const info = proxData[zone];
+        if (!info) return;
+        detail.innerHTML = '<h4>' + info.title + '</h4><p>' + info.desc + '</p>';
+        document.querySelectorAll('.prox-tabs button').forEach(b => {
+          const match = b.dataset.zone === zone;
+          b.setAttribute('aria-selected', String(match));
+          b.setAttribute('aria-pressed', String(match));
+        });
+        announce(info.title + '. ' + info.desc);
+      };
+      document.querySelectorAll('[data-zone]').forEach(el => {
+        el.addEventListener('click', () => selectZone(el.dataset.zone));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectZone(el.dataset.zone); }
+        });
+      });
+    }
+
+    // === AKTİF HAFTA RENDER ===
+    function loadWeek(weekId, scrollTop) {
+      stopSpeech();
+      currentWeekId = weekId;
+      renderWeekNav();
+      const w = WEEKS_DATA.find(x => x.id === weekId);
+      if (!w) return;
+
+      const root = document.getElementById('hafta-icerik');
+      let html = '';
+
+      // Banner
+      html += '<div class="week-banner"><div><h2>' + w.short + ': ' + w.title + '</h2><p>' + w.subtitle + '</p></div></div>';
+
+      // Hızlı Geçiş (TOC)
+      html += '<div class="toc"><h3>Bu Haftadaki Bölümler</h3><ol class="toc-list">';
+      w.sections.forEach((sec, i) => {
+        html += '<li><a href="#sec-' + i + '">' + sec.num + '. ' + sec.title + '</a></li>';
+      });
+      html += '<li><a href="#sec-yap">✓ Pratik Özet: Yap / Yapma</a></li>';
+      html += '<li><a href="#sec-test">? Hafta Sonu Testi (' + w.quiz.length + ' Soru)</a></li>';
+      html += '</ol></div>';
+
+      // Konu Bölümleri
+      w.sections.forEach((sec, i) => {
+        html += '<article id="sec-' + i + '" class="section-card">';
+        html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">' + sec.num + '</span> ' + sec.title + '</h3>';
+        html += '<button type="button" class="btn btn-tts" data-speak="sec-' + i + '">🔊 Bölümü Dinle</button></div>';
+        html += '<div class="easy-box" role="note"><p class="easy-box-title">💡 Kolay Okunur Özet (Hap Bilgi)</p><ul>';
+        sec.easy.forEach(item => { html += '<li>' + item + '</li>'; });
+        html += '</ul></div>';
+        html += '<div class="detail-content">' + sec.html + '</div>';
+        html += '</article>';
+      });
+
+      // Yap / Yapma
+      html += '<article id="sec-yap" class="section-card">';
+      html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">✓</span> Pratik Kontrol Listesi: Yap / Yapma</h3>';
+      html += '<button type="button" class="btn btn-tts" data-speak="sec-yap">🔊 Bölümü Dinle</button></div>';
+      html += '<div class="grid-2"><div class="do-card"><h4>✅ Yapılması Gerekenler</h4><ul>';
+      w.do.forEach(item => { html += '<li>' + item + '</li>'; });
+      html += '</ul></div><div class="dont-card"><h4>⛔ Kaçınılması Gerekenler</h4><ul>';
+      w.dont.forEach(item => { html += '<li>' + item + '</li>'; });
+      html += '</ul></div></div></article>';
+
+      // Quiz
+      html += '<article id="sec-test" class="section-card">';
+      html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">?</span> ' + w.short + ' Değerlendirme Testi (' + w.quiz.length + ' Soru)</h3>';
+      html += '<button type="button" class="btn" id="btn-quiz-reset">↻ Testi Sıfırla</button></div>';
+      html += '<div class="quiz-progress" role="status" aria-live="polite"><span id="quiz-score">Çözülen: 0 / ' + w.quiz.length + ' • Doğru: 0</span><span>Her seçeneğe tıklayarak anında açıklama görebilirsiniz.</span></div>';
+      html += '<div id="quiz-container"></div></article>';
+
+      // Önceki / Sonraki Hafta
+      html += '<div class="pager">';
+      if (w.id > 1) {
+        html += '<button type="button" class="btn" id="btn-prev-week">← ' + (w.id - 1) + '. Hafta</button>';
+      } else { html += '<span></span>'; }
+      if (w.id < 12) {
+        html += '<button type="button" class="btn btn-primary" id="btn-next-week">' + (w.id + 1) + '. Haftaya Geç →</button>';
+      } else {
+        html += '<button type="button" class="btn btn-primary" id="btn-first-week">↺ 1. Haftaya Dön</button>';
+      }
+      html += '</div>';
+
+      root.innerHTML = html;
+
+      // TTS Butonlarını Bağla
+      root.querySelectorAll('[data-speak]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.dataset.speak);
+          if (el) speakText(el.innerText.replace(/🔊 Bölümü Dinle|🔊 Şemayı Betimle/g, ''));
+        });
+      });
+      root.querySelectorAll('[data-speak-text]').forEach(btn => {
+        btn.addEventListener('click', () => speakText(btn.dataset.speakText));
+      });
+
+      bindProxemic();
+      renderWeekQuiz(w);
+
+      const prevBtn = document.getElementById('btn-prev-week');
+      const nextBtn = document.getElementById('btn-next-week');
+      const firstBtn = document.getElementById('btn-first-week');
+      if (prevBtn) prevBtn.addEventListener('click', () => loadWeek(w.id - 1, true));
+      if (nextBtn) nextBtn.addEventListener('click', () => loadWeek(w.id + 1, true));
+      if (firstBtn) firstBtn.addEventListener('click', () => loadWeek(1, true));
+
+      if (scrollTop) {
+        root.scrollIntoView({ behavior: 'smooth' });
+        announce(w.short + ': ' + w.title + ' yüklendi.');
+      }
+    }
+
+    function renderWeekQuiz(w) {
+      const container = document.getElementById('quiz-container');
+      const resetBtn = document.getElementById('btn-quiz-reset');
+      let answered = {};
+
+      const updateScore = () => {
+        const totalAns = Object.keys(answered).length;
+        const totalOk = Object.values(answered).filter(Boolean).length;
+        document.getElementById('quiz-score').textContent = 'Çözülen: ' + totalAns + ' / ' + w.quiz.length + ' • Doğru: ' + totalOk;
+        if (totalAns === w.quiz.length) {
+          completedWeeks[w.id] = true;
+          renderWeekNav();
+        }
+      };
+
+      const draw = () => {
+        container.innerHTML = '';
+        answered = {};
+        updateScore();
+        w.quiz.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-item';
+          const head = document.createElement('div');
+          head.className = 'quiz-q-head';
+          const qText = document.createElement('p');
+          qText.className = 'quiz-q-text';
+          qText.textContent = item.q;
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'btn btn-tts';
+          speakBtn.textContent = '🔊 Dinle';
+          speakBtn.setAttribute('aria-label', (idx + 1) + '. soruyu sesli dinle');
+          speakBtn.addEventListener('click', () => speakText(item.q + ' Seçenekler: ' + item.opts.join('. ')));
+          head.appendChild(qText);
+          head.appendChild(speakBtn);
+          card.appendChild(head);
+
+          const optsWrap = document.createElement('div');
+          optsWrap.className = 'quiz-options';
+          const feedback = document.createElement('div');
+          feedback.className = 'quiz-feedback';
+          feedback.setAttribute('role', 'status');
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            btn.textContent = optText;
+            btn.addEventListener('click', () => {
+              if (answered[idx] !== undefined) return;
+              const isOk = oIdx === item.ans;
+              answered[idx] = isOk;
+              optsWrap.querySelectorAll('button').forEach((b, bIdx) => {
+                b.disabled = true;
+                if (bIdx === item.ans) b.classList.add('correct');
+                else if (bIdx === oIdx && !isOk) b.classList.add('wrong');
+              });
+              feedback.textContent = (isOk ? '✅ Doğru! ' : '❌ Yanlış. ') + item.exp;
+              feedback.classList.add('show', isOk ? 'ok' : 'err');
+              updateScore();
+              announce(feedback.textContent);
+            });
+            optsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optsWrap);
+          card.appendChild(feedback);
+          container.appendChild(card);
+        });
+      };
+
+      resetBtn.onclick = () => { draw(); announce('Test sıfırlandı.'); };
+      draw();
+    }
+
+    // Başlat
+    loadWeek(1, false);
+  </script>
+</body>
+</html>
