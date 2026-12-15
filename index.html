@@ -363,6 +363,12 @@
       gap: 0.65rem; padding-bottom: 0.8rem; margin-bottom: 1.05rem;
       border-bottom: 2px solid var(--border);
     }
+    .sec-audio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
     .section-header h3 {
       margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 0.55rem;
     }
@@ -706,15 +712,54 @@
       }
     }
 
+    let activeSectionAudio = null;
+    let activeSectionSrc = '';
+
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const sa = document.getElementById('studio-audio');
       if (sa && !sa.paused) { sa.pause(); sa.currentTime = 0; }
+      if (activeSectionAudio) {
+        activeSectionAudio.pause();
+        activeSectionAudio.currentTime = 0;
+        activeSectionAudio = null;
+        activeSectionSrc = '';
+      }
       setAudioStatus('idle');
+    }
+    function playSectionMp3(src, label) {
+      if (activeSectionAudio && activeSectionSrc === src && !activeSectionAudio.paused) {
+        activeSectionAudio.pause();
+        setAudioStatus('idle');
+        announce(label + ' stüdyo kaydı duraklatıldı.');
+        return;
+      }
+      stopSpeech();
+      const audio = new Audio(src);
+      audio.playbackRate = parseFloat(rateSelect.value || '1');
+      activeSectionAudio = audio;
+      activeSectionSrc = src;
+      audio.addEventListener('play', () => {
+        audio.playbackRate = parseFloat(rateSelect.value || '1');
+        setAudioStatus('mp3');
+      });
+      audio.addEventListener('ended', () => {
+        activeSectionAudio = null;
+        activeSectionSrc = '';
+        setAudioStatus('idle');
+      });
+      audio.play().then(() => {
+        setAudioStatus('mp3');
+        announce(label + ' stüdyo MP3 kaydı başlatıldı.');
+      }).catch(() => {
+        setAudioStatus('idle');
+        alert('Bu bölümün stüdyo ses dosyası yüklenemedi.');
+      });
     }
     function speakText(text) {
       const sa = document.getElementById('studio-audio');
       if (sa && !sa.paused) sa.pause();
+      if (activeSectionAudio && !activeSectionAudio.paused) activeSectionAudio.pause();
       if (!('speechSynthesis' in window)) {
         alert('Tarayıcınız yerleşik sesli okumayı desteklemiyor.');
         return;
@@ -736,8 +781,10 @@
     }
 
     rateSelect.addEventListener('change', () => {
+      const rate = parseFloat(rateSelect.value || '1');
       const sa = document.getElementById('studio-audio');
-      if (sa) sa.playbackRate = parseFloat(rateSelect.value || '1');
+      if (sa) sa.playbackRate = rate;
+      if (activeSectionAudio) activeSectionAudio.playbackRate = rate;
     });
 
     document.getElementById('btn-tts-stop').addEventListener('click', () => { stopSpeech(); announce('Sesli okuma durduruldu.'); });
@@ -893,10 +940,15 @@
       html += '</ol></div>';
 
       // Konu Bölümleri
+      const widTag = 'w' + String(w.id).padStart(2, '0');
       w.sections.forEach((sec, i) => {
+        const secMp3 = audioBase + widTag + '-s' + i + '.mp3';
         html += '<article id="sec-' + i + '" class="section-card">';
         html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">' + sec.num + '</span> ' + sec.title + '</h3>';
-        html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-' + i + '">🗣️ Tarayıcıyla Dinle</button></div>';
+        html += '<div class="sec-audio-actions">';
+        html += '<button type="button" class="btn btn-tts" data-mp3="' + secMp3 + '" data-mp3-label="' + sec.title.replace(/"/g, '&quot;') + '">🎧 Stüdyo MP3</button>';
+        html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-' + i + '">🗣️ Tarayıcıyla Dinle</button>';
+        html += '</div></div>';
         html += '<div class="easy-box" role="note"><p class="easy-box-title">💡 Kolay Okunur Özet (Hap Bilgi)</p><ul>';
         sec.easy.forEach(item => { html += '<li>' + item + '</li>'; });
         html += '</ul></div>';
@@ -905,9 +957,13 @@
       });
 
       // Yap / Yapma
+      const yapMp3 = audioBase + widTag + '-yap.mp3';
       html += '<article id="sec-yap" class="section-card">';
       html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">✓</span> Pratik Kontrol Listesi: Yap / Yapma</h3>';
-      html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-yap">🗣️ Tarayıcıyla Dinle</button></div>';
+      html += '<div class="sec-audio-actions">';
+      html += '<button type="button" class="btn btn-tts" data-mp3="' + yapMp3 + '" data-mp3-label="Pratik Kontrol Listesi">🎧 Stüdyo MP3</button>';
+      html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-yap">🗣️ Tarayıcıyla Dinle</button>';
+      html += '</div></div>';
       html += '<div class="grid-2"><div class="do-card"><h4>✅ Yapılması Gerekenler</h4><ul>';
       w.do.forEach(item => { html += '<li>' + item + '</li>'; });
       html += '</ul></div><div class="dont-card"><h4>⛔ Kaçınılması Gerekenler</h4><ul>';
@@ -950,11 +1006,18 @@
         studioAudio.addEventListener('ended', () => setAudioStatus('idle'));
       }
 
+      // Bölüm Stüdyo MP3 Butonlarını Bağla
+      root.querySelectorAll('[data-mp3]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSectionMp3(btn.dataset.mp3, btn.dataset.mp3Label || 'Bölüm');
+        });
+      });
+
       // TTS Butonlarını Bağla
       root.querySelectorAll('[data-speak]').forEach(btn => {
         btn.addEventListener('click', () => {
           const el = document.getElementById(btn.dataset.speak);
-          if (el) speakText(el.innerText.replace(/🗣️ Tarayıcıyla Dinle|🔊 Şemayı Betimle/g, ''));
+          if (el) speakText(el.innerText.replace(/🎧 Stüdyo MP3|🗣️ Tarayıcıyla Dinle|🔊 Şemayı Betimle/g, ''));
         });
       });
       root.querySelectorAll('[data-speak-text]').forEach(btn => {
