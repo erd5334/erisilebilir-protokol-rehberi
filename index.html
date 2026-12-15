@@ -266,6 +266,38 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
+    .audio-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .audio-source-pill.is-mp3 {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .audio-source-pill.is-tts {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+    }
+    .btn-browser-tts {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--text);
+    }
+    .btn-browser-tts:hover {
+      background: var(--warning);
+      color: #ffffff;
+    }
+    body.mode-contrast .btn-browser-tts:hover { color: #000000; }
+
     /* Stüdyo Sesli Anlatım Oynatıcısı */
     .audio-card {
       background: var(--accent-soft);
@@ -484,10 +516,11 @@
         <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Yüksek Kontrast</button>
       </div>
       <div class="a11y-group">
-        <span class="a11y-label">Sesli:</span>
-        <button type="button" class="btn btn-tts" id="btn-tts-all" aria-label="Aktif haftayı sesli dinle">▶ Haftayı Dinle</button>
-        <button type="button" class="btn" id="btn-tts-stop" aria-label="Sesli okumayı durdur">■ Durdur</button>
-        <select id="tts-voice" class="speed-select" aria-label="Türkçe ses seçimi">
+        <span class="a11y-label">Ses:</span>
+        <button type="button" class="btn btn-tts" id="btn-tts-all" aria-label="Haftanın stüdyo MP3 kaydını dinle">🎧 Stüdyo MP3 Dinle</button>
+        <button type="button" class="btn" id="btn-tts-stop" aria-label="Tüm sesleri durdur">■ Durdur</button>
+        <span class="a11y-label" style="margin-left:0.25rem;">Tarayıcı Sesi:</span>
+        <select id="tts-voice" class="speed-select" aria-label="Tarayıcı sesi (TTS) seçimi">
           <option value="">Varsayılan Türkçe Ses</option>
         </select>
         <select id="tts-rate" class="speed-select" aria-label="Okuma hızı">
@@ -498,6 +531,7 @@
           <option value="1.75">1.75x</option>
           <option value="2.0">2.0x Çok Hızlı</option>
         </select>
+        <span id="audio-source-status" class="audio-source-pill" role="status" aria-live="polite">🔇 Hazır</span>
       </div>
     </div>
   </header>
@@ -657,10 +691,25 @@
       announce('Ses değiştirildi: ' + voiceSelect.options[voiceSelect.selectedIndex].text);
     });
 
+    const audioStatusEl = document.getElementById('audio-source-status');
+    function setAudioStatus(mode) {
+      audioStatusEl.classList.remove('is-mp3', 'is-tts');
+      if (mode === 'mp3') {
+        audioStatusEl.classList.add('is-mp3');
+        audioStatusEl.textContent = '🎧 Çalıyor: Stüdyo Kaydı (MP3)';
+      } else if (mode === 'tts') {
+        audioStatusEl.classList.add('is-tts');
+        audioStatusEl.textContent = '🗣️ Çalıyor: Tarayıcı Sesi (TTS)';
+      } else {
+        audioStatusEl.textContent = '🔇 Hazır';
+      }
+    }
+
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const sa = document.getElementById('studio-audio');
       if (sa && !sa.paused) { sa.pause(); sa.currentTime = 0; }
+      setAudioStatus('idle');
     }
     function speakText(text) {
       const sa = document.getElementById('studio-audio');
@@ -677,8 +726,12 @@
       const chosen = availableVoices.find(v => v.name === selectedName)
         || availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
       if (chosen) utter.voice = chosen;
+      utter.onstart = () => setAudioStatus('tts');
+      utter.onend = () => setAudioStatus('idle');
+      utter.onerror = () => setAudioStatus('idle');
       window.speechSynthesis.speak(utter);
-      announce('Sesli okuma başlatıldı.');
+      setAudioStatus('tts');
+      announce('Tarayıcı sesi ile okuma başlatıldı.');
     }
 
     rateSelect.addEventListener('change', () => {
@@ -819,8 +872,8 @@
         : 'audio/';
       const audioSrc = audioBase + 'hafta-' + String(w.id).padStart(2, '0') + '.mp3';
       html += '<section class="audio-card" aria-label="' + w.short + ' Stüdyo Sesli Anlatım">';
-      html += '<div class="audio-card-head"><p class="audio-card-title">🎧 Stüdyo Sesli Anlatım — ' + w.short + ' (Doğal Türkçe Ses • Her Tarayıcıda Aynı Kalite)</p>';
-      html += '<span style="font-size:0.82rem;font-weight:700;">Hız: Üst menüden 0.8x – 2.0x ayarlayabilirsiniz</span></div>';
+      html += '<div class="audio-card-head"><p class="audio-card-title">🎧 KAYITLI STÜDYO SESİ (MP3) — ' + w.short + '</p>';
+      html += '<span style="font-size:0.82rem;font-weight:700;">Önceden kaydedilmiş doğal Türkçe ses • Tüm tarayıcılarda aynı kalite</span></div>';
       html += '<audio id="studio-audio" controls preload="metadata" src="' + audioSrc + '">Tarayıcınız ses oynatıcıyı desteklemiyor.</audio>';
       html += '</section>';
 
@@ -837,7 +890,7 @@
       w.sections.forEach((sec, i) => {
         html += '<article id="sec-' + i + '" class="section-card">';
         html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">' + sec.num + '</span> ' + sec.title + '</h3>';
-        html += '<button type="button" class="btn btn-tts" data-speak="sec-' + i + '">🔊 Bölümü Dinle</button></div>';
+        html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-' + i + '">🗣️ Tarayıcıyla Dinle</button></div>';
         html += '<div class="easy-box" role="note"><p class="easy-box-title">💡 Kolay Okunur Özet (Hap Bilgi)</p><ul>';
         sec.easy.forEach(item => { html += '<li>' + item + '</li>'; });
         html += '</ul></div>';
@@ -848,7 +901,7 @@
       // Yap / Yapma
       html += '<article id="sec-yap" class="section-card">';
       html += '<div class="section-header"><h3><span class="sec-num" aria-hidden="true">✓</span> Pratik Kontrol Listesi: Yap / Yapma</h3>';
-      html += '<button type="button" class="btn btn-tts" data-speak="sec-yap">🔊 Bölümü Dinle</button></div>';
+      html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-yap">🗣️ Tarayıcıyla Dinle</button></div>';
       html += '<div class="grid-2"><div class="do-card"><h4>✅ Yapılması Gerekenler</h4><ul>';
       w.do.forEach(item => { html += '<li>' + item + '</li>'; });
       html += '</ul></div><div class="dont-card"><h4>⛔ Kaçınılması Gerekenler</h4><ul>';
@@ -876,21 +929,26 @@
 
       root.innerHTML = html;
 
-      // Stüdyo ses oynatıcısının hızını üst menüyle eşitle
+      // Stüdyo ses oynatıcısının hızını üst menüyle eşitle ve durum rozetini güncelle
       const studioAudio = document.getElementById('studio-audio');
       if (studioAudio) {
         studioAudio.playbackRate = parseFloat(rateSelect.value || '1');
         studioAudio.addEventListener('play', () => {
           studioAudio.playbackRate = parseFloat(rateSelect.value || '1');
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          setAudioStatus('mp3');
         });
+        studioAudio.addEventListener('pause', () => {
+          if (audioStatusEl.classList.contains('is-mp3')) setAudioStatus('idle');
+        });
+        studioAudio.addEventListener('ended', () => setAudioStatus('idle'));
       }
 
       // TTS Butonlarını Bağla
       root.querySelectorAll('[data-speak]').forEach(btn => {
         btn.addEventListener('click', () => {
           const el = document.getElementById(btn.dataset.speak);
-          if (el) speakText(el.innerText.replace(/🔊 Bölümü Dinle|🔊 Şemayı Betimle/g, ''));
+          if (el) speakText(el.innerText.replace(/🗣️ Tarayıcıyla Dinle|🔊 Şemayı Betimle/g, ''));
         });
       });
       root.querySelectorAll('[data-speak-text]').forEach(btn => {
@@ -942,9 +1000,9 @@
           qText.textContent = item.q;
           const speakBtn = document.createElement('button');
           speakBtn.type = 'button';
-          speakBtn.className = 'btn btn-tts';
-          speakBtn.textContent = '🔊 Dinle';
-          speakBtn.setAttribute('aria-label', (idx + 1) + '. soruyu sesli dinle');
+          speakBtn.className = 'btn btn-browser-tts';
+          speakBtn.textContent = '🗣️ Tarayıcıyla Dinle';
+          speakBtn.setAttribute('aria-label', (idx + 1) + '. soruyu tarayıcı sesiyle dinle');
           speakBtn.addEventListener('click', () => speakText(item.q + ' Seçenekler: ' + item.opts.join('. ')));
           head.appendChild(qText);
           head.appendChild(speakBtn);
