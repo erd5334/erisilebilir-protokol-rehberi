@@ -517,12 +517,12 @@
       </div>
       <div class="a11y-group">
         <span class="a11y-label">Ses:</span>
-        <button type="button" class="btn btn-tts" id="btn-tts-all" aria-label="Haftanın stüdyo MP3 kaydını dinle">🎧 Stüdyo MP3 Dinle</button>
-        <button type="button" class="btn" id="btn-tts-stop" aria-label="Tüm sesleri durdur">■ Durdur</button>
-        <span class="a11y-label" style="margin-left:0.25rem;">Tarayıcı Sesi:</span>
+        <button type="button" class="btn btn-tts" id="btn-tts-all" aria-label="Haftanın stüdyo MP3 kaydını dinle">🎧 Stüdyo MP3</button>
+        <span class="a11y-label" style="margin-left:0.2rem;">Tarayıcı:</span>
         <select id="tts-voice" class="speed-select" aria-label="Tarayıcı sesi (TTS) seçimi">
           <option value="">Varsayılan Türkçe Ses</option>
         </select>
+        <button type="button" class="btn btn-browser-tts" id="btn-browser-all" aria-label="Aktif haftayı tarayıcı sesiyle dinle">🗣️ Tarayıcıyla Dinle</button>
         <select id="tts-rate" class="speed-select" aria-label="Okuma hızı">
           <option value="0.8">0.8x Yavaş</option>
           <option value="1" selected>1.0x Normal</option>
@@ -531,6 +531,7 @@
           <option value="1.75">1.75x</option>
           <option value="2.0">2.0x Çok Hızlı</option>
         </select>
+        <button type="button" class="btn" id="btn-tts-stop" aria-label="Tüm sesleri durdur">■ Durdur</button>
         <span id="audio-source-status" class="audio-source-pill" role="status" aria-live="polite">🔇 Hazır</span>
       </div>
     </div>
@@ -740,6 +741,11 @@
     });
 
     document.getElementById('btn-tts-stop').addEventListener('click', () => { stopSpeech(); announce('Sesli okuma durduruldu.'); });
+    document.getElementById('btn-browser-all').addEventListener('click', () => {
+      const container = document.getElementById('hafta-icerik');
+      const clean = container.innerText.replace(/🗣️ Tarayıcıyla Dinle|🔊 Şemayı Betimle|🎧 KAYITLI STÜDYO SESİ \(MP3\)/g, '');
+      speakText(clean);
+    });
     document.getElementById('btn-tts-all').addEventListener('click', () => {
       const sa = document.getElementById('studio-audio');
       if (sa) {
