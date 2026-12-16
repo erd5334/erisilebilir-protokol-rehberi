@@ -567,6 +567,25 @@
       setAudioStatus('idle');
     }
 
+    function downloadMp3(url, filename) {
+      fetch(url)
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(blob => {
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+          announce(filename + ' indiriliyor.');
+        })
+        .catch(() => {
+          window.open(url, '_blank', 'noopener');
+        });
+    }
+
     function playSectionMp3(src, label) {
       if (activeSectionAudio && activeSectionSrc === src && !activeSectionAudio.paused) {
         activeSectionAudio.pause(); setAudioStatus('idle');
@@ -753,10 +772,11 @@
         ? 'https://erd5334.github.io/erisilebilir-protokol-rehberi/audio/' : 'audio/';
       const audioSrc = audioBase + c.audioPrefix + String(w.id).padStart(2, '0') + '.mp3';
 
+      const dlFile = c.id + '-' + c.audioPrefix + String(w.id).padStart(2, '0') + '.mp3';
       let html = '<div class="week-banner"><div><h2>' + w.short + ': ' + w.title + '</h2><p>' + w.subtitle + '</p></div></div>';
       html += '<section class="audio-card" aria-label="' + w.short + ' Stüdyo Sesli Anlatım">';
       html += '<div class="audio-card-head"><p class="audio-card-title">🎧 KAYITLI STÜDYO SESİ (MP3) — ' + c.code + ' / ' + w.short + '</p>';
-      html += '<span style="font-size:0.82rem;font-weight:700;">Doğal Türkçe yapay zekâ sesi • Tüm tarayıcılarda aynı kalite</span></div>';
+      html += '<div class="sec-audio-actions"><a href="' + audioSrc + '" download="' + dlFile + '" class="btn" data-dl-url="' + audioSrc + '" data-dl-name="' + dlFile + '" aria-label="' + w.short + ' MP3 ses dosyasını indir">⬇ MP3 İndir</a></div></div>';
       html += '<audio id="studio-audio" controls preload="metadata" src="' + audioSrc + '"></audio></section>';
 
       html += '<div class="toc"><h3>Bu ' + c.unitLabel + 'deki Bölümler</h3><ol class="toc-list">';
@@ -768,7 +788,10 @@
       w.sections.forEach((sec, i) => {
         html += '<article id="sec-' + i + '" class="section-card"><div class="section-header"><h3><span class="sec-num" aria-hidden="true">' + sec.num + '</span> ' + sec.title + '</h3><div class="sec-audio-actions">';
         if (c.hasSectionMp3) {
-          html += '<button type="button" class="btn btn-tts" data-mp3="' + audioBase + widTag + '-s' + i + '.mp3" data-mp3-label="' + sec.title.replace(/"/g, '&quot;') + '">🎧 Stüdyo MP3</button>';
+          const sMp3 = audioBase + widTag + '-s' + i + '.mp3';
+          const sDl = 'protokol-' + widTag + '-bolum-' + (i + 1) + '.mp3';
+          html += '<button type="button" class="btn btn-tts" data-mp3="' + sMp3 + '" data-mp3-label="' + sec.title.replace(/"/g, '&quot;') + '">🎧 Stüdyo MP3</button>';
+          html += '<a href="' + sMp3 + '" download="' + sDl + '" class="btn" data-dl-url="' + sMp3 + '" data-dl-name="' + sDl + '" aria-label="' + sec.title.replace(/"/g, '&quot;') + ' MP3 indir" title="MP3 İndir">⬇</a>';
         }
         html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-' + i + '">🗣️ Tarayıcıyla Dinle</button></div></div>';
         html += '<div class="easy-box" role="note"><p class="easy-box-title">💡 Kolay Okunur Özet (Hap Bilgi)</p><ul>' + sec.easy.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
@@ -776,7 +799,12 @@
       });
 
       html += '<article id="sec-yap" class="section-card"><div class="section-header"><h3><span class="sec-num" aria-hidden="true">✓</span> Pratik Kontrol Listesi: Yap / Yapma</h3><div class="sec-audio-actions">';
-      if (c.hasSectionMp3) html += '<button type="button" class="btn btn-tts" data-mp3="' + audioBase + widTag + '-yap.mp3" data-mp3-label="Pratik Kontrol Listesi">🎧 Stüdyo MP3</button>';
+      if (c.hasSectionMp3) {
+        const yMp3 = audioBase + widTag + '-yap.mp3';
+        const yDl = 'protokol-' + widTag + '-yap-yapma.mp3';
+        html += '<button type="button" class="btn btn-tts" data-mp3="' + yMp3 + '" data-mp3-label="Pratik Kontrol Listesi">🎧 Stüdyo MP3</button>';
+        html += '<a href="' + yMp3 + '" download="' + yDl + '" class="btn" data-dl-url="' + yMp3 + '" data-dl-name="' + yDl + '" aria-label="Pratik kontrol listesi MP3 indir" title="MP3 İndir">⬇</a>';
+      }
       html += '<button type="button" class="btn btn-browser-tts" data-speak="sec-yap">🗣️ Tarayıcıyla Dinle</button></div></div>';
       html += '<div class="grid-2"><div class="do-card"><h4>✅ Yapılması Gerekenler</h4><ul>' + w.do.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
       html += '<div class="dont-card"><h4>⛔ Kaçınılması Gerekenler</h4><ul>' + w.dont.map(x => '<li>' + x + '</li>').join('') + '</ul></div></div></article>';
@@ -804,6 +832,14 @@
         studioAudio.addEventListener('ended', () => setAudioStatus('idle'));
       }
 
+      root.querySelectorAll('[data-dl-url]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (window.location.protocol !== 'file:') {
+            e.preventDefault();
+            downloadMp3(link.dataset.dlUrl, link.dataset.dlName || 'ses.mp3');
+          }
+        });
+      });
       root.querySelectorAll('[data-mp3]').forEach(btn => {
         btn.addEventListener('click', () => playSectionMp3(btn.dataset.mp3, btn.dataset.mp3Label || 'Bölüm'));
       });
